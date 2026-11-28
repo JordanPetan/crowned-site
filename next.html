@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After you register | Crowned</title>
+<meta name="description" content="What to do after you sign up, so your money actually reaches you. Three simple stages.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
+a{color:#F2C14E}a:hover{color:#FFD97A}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.muted{color:#B9BAB3}.dim{color:#9A9B94}
+.tabs{display:flex;gap:8px;margin:28px 0 8px;flex-wrap:wrap}
+.tab{font:inherit;font-size:15px;font-weight:600;color:#B9BAB3;background:#17181B;border:1px solid #2A2B2E;border-radius:999px;padding:10px 16px;cursor:pointer}
+.tab[aria-selected="true"]{color:#101113;background:#F2C14E;border-color:#F2C14E}
+.tab .n{opacity:.7;font-weight:500;margin-left:4px}
+.stage{margin-top:8px}
+.intro{font-size:16px;line-height:1.6;color:#B9BAB3;margin:12px 0 8px}
+.step{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:18px 20px;margin-top:14px}
+.step.done{opacity:.55}
+.top{display:flex;gap:14px;align-items:flex-start}
+.top input{width:24px;height:24px;margin-top:2px;accent-color:#5FD38D;flex:0 0 auto}
+.top b{display:block;font-size:17px}.top span{display:block;color:#B9BAB3;font-size:15px;line-height:1.5;margin-top:2px}
+details{margin:12px 0 0 38px}
+summary{cursor:pointer;color:#F2C14E;font-size:15px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:' \203A'}
+details[open] summary::after{content:' \2039'}
+.how{color:#C9CAC3;font-size:15px;line-height:1.65;margin-top:8px}
+.how ol,.how ul{padding-left:20px;margin:8px 0}
+.act{margin:12px 0 0 38px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn2{font:inherit;font-size:15px;font-weight:600;color:#EDEDE8;background:transparent;border:1px solid #3A3B3F;border-radius:999px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.bar{height:6px;background:#2A2B2E;border-radius:99px;overflow:hidden;margin-top:20px}.bar i{display:block;height:100%;background:#5FD38D;width:0;transition:width .3s}
+.msg{background:#101113;border:1px solid #2A2B2E;border-radius:12px;padding:12px 14px;margin-top:10px;white-space:pre-wrap;font-size:14px;line-height:1.55;color:#C9CAC3}
+.help{background:#17181B;border:1px solid #F2C14E;border-radius:16px;padding:20px;margin-top:40px}
+</style>
+</head>
+<body>
+<header class="wrap" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="/check.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Instant check</a></nav>
+</header>
+
+<main class="wrap" style="padding-bottom:96px">
+<p class="dim" style="font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E;margin:32px 0 12px">After you register</p>
+<h1 class="display" style="font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:0">You signed up. Here's how to make sure the money reaches you.</h1>
+<p class="muted" style="font-size:17px;line-height:1.6">Three short stages. Do them in order, and tick each step off as you go. Your progress saves on this device.</p>
+
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+<p class="dim" id="barText" style="font-size:13px;margin:8px 0 0"></p>
+
+<div class="tabs" role="tablist" aria-label="Stages">
+<button class="tab" role="tab" id="t-now" aria-controls="s-now" aria-selected="true">1 · Right now<span class="n" data-count="now"></span></button>
+<button class="tab" role="tab" id="t-months" aria-controls="s-months" aria-selected="false">2 · Next 3 months<span class="n" data-count="months"></span></button>
+<button class="tab" role="tab" id="t-release" aria-controls="s-release" aria-selected="false">3 · Every new song<span class="n" data-count="release"></span></button>
+</div>
+
+<!-- STAGE 1 -->
+<section class="stage" id="s-now" role="tabpanel" aria-labelledby="t-now">
+<p class="intro">This week. About 20 minutes in total.</p>
+
+<div class="step" data-id="approval">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Watch for your approval emails</b><span>Each organization reviews new members. It can take a few days to a few weeks.</span></div></div>
+<details><summary>Show me how</summary><div class="how"><ul>
+<li>Search your inbox, including spam, for ASCAP, BMI, The MLC, and SoundExchange.</li>
+<li>If one asks for more info or a document, reply quickly. Applications can stall while they wait.</li>
+<li>Haven't heard back in 3 weeks? Log in and check your application status, or contact their support.</li>
+</ul></div></details>
+</div>
+
+<div class="step" data-id="payment">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Finish your payment setup</b><span>No tax form or bank info means no payments. Your money just sits there.</span></div></div>
+<details><summary>Show me how</summary><div class="how"><p style="margin:0">In each account, look for a section called Payment, Banking, or Tax. Add your bank details for direct deposit and fill in the tax form (a W-9 if you're in the US).</p>
+<p style="margin:8px 0 0">Enter your Social Security number and bank info only on these official sites. Crowned will never ask for them.</p></div></details>
+<div class="act"><a class="btn2" href="https://www.ascap.com" target="_blank" rel="noopener">ASCAP</a><a class="btn2" href="https://www.bmi.com" target="_blank" rel="noopener">BMI</a><a class="btn2" href="https://portal.themlc.com" target="_blank" rel="noopener">The MLC</a><a class="btn2" href="https://www.soundexchange.com" target="_blank" rel="noopener">SoundExchange</a></div>
+</div>
+
+<div class="step" data-id="cowriters">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Tell your co-writers</b><span>Everyone on a song needs to register the same splits, or payments can get held up.</span></div></div>
+<details><summary>Show me how</summary><div class="how">
+<p style="margin:0">Send each co-writer the song titles and splits, and ask them to register their share with their own ASCAP or BMI account and The MLC. We wrote the message for you:</p>
+<div class="msg" id="coMsg"></div>
+</div></details>
+<div class="act"><button type="button" class="btn" id="coShare">Send to co-writers</button><button type="button" class="btn2" id="coCopy">Copy message</button></div>
+</div>
+<p class="dim" style="font-size:14px;margin-top:20px">Solo writer with no co-writers? Tick that one off. You're done with this stage.</p>
+</section>
+
+<!-- STAGE 2 -->
+<section class="stage" id="s-months" role="tabpanel" aria-labelledby="t-months" hidden>
+<p class="intro">Mostly waiting. Two quick check-ins.</p>
+
+<div class="step" data-id="remind">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Set a reminder to check again in 3 months</b><span>It usually takes 1 to 3 months for songs to show as matched.</span></div></div>
+<div class="act"><button type="button" class="btn" id="calBtn">Add to my calendar</button></div>
+<details><summary>What this does</summary><div class="how">Adds an event to your phone's calendar 3 months from today, with a link straight to your Crowned check. Nothing is sent to us.</div></details>
+</div>
+
+<div class="step" data-id="recheck">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Run your Crowned check again</b><span>You'll see exactly which songs are now registered and matched since your last check.</span></div></div>
+<div class="act"><a class="btn" href="/check.html#history">Open my check</a></div>
+</div>
+
+<div class="step" data-id="backpay">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Look for back pay</b><span>Once your songs are matched, unclaimed past money can show up on your statements.</span></div></div>
+<details><summary>Show me how</summary><div class="how"><ol>
+<li>Log in to The MLC Portal and open your works.</li>
+<li>Search for unmatched recordings of your songs and claim them, so their money is linked to you.</li>
+<li>Check your first few statements from each organization for back pay.</li>
+</ol>
+<p style="margin:8px 0 0">Stuck? We'll go through it with you.</p></div></details>
+<div class="act"><a class="btn2" href="https://portal.themlc.com" target="_blank" rel="noopener">Open The MLC Portal</a></div>
+</div>
+</section>
+
+<!-- STAGE 3 -->
+<section class="stage" id="s-release" role="tabpanel" aria-labelledby="t-release" hidden>
+<p class="intro">A 10-minute habit for every song you put out.</p>
+
+<div class="step" data-id="newsong">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Register each new song before it comes out</b><span>So money flows from the very first stream.</span></div></div>
+<details><summary>Show me how</summary><div class="how"><ol>
+<li>Once your distributor gives you the ISRC (usually when you upload), open the registration page.</li>
+<li>Add the new song with its writers and splits. It builds your checklist.</li>
+<li>Register it at ASCAP or BMI and The MLC. You don't need to sign up again, just add the song.</li>
+</ol></div></details>
+<div class="act"><a class="btn" href="/register.html">Register a new song</a></div>
+</div>
+
+<div class="step" data-id="consistent">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Use the same names and splits everywhere</b><span>Small differences, like a nickname in one place, can stop songs from matching.</span></div></div>
+</div>
+
+<div class="step" data-id="statements">
+<div class="top"><input type="checkbox" aria-label="Done"><div><b>Skim your statements</b><span>A song earning nothing while it's clearly getting streams usually means a registration problem.</span></div></div>
+<details><summary>What to look for</summary><div class="how"><ul>
+<li>Songs missing from a statement entirely.</li>
+<li>A big gap between your streams and your songwriter earnings.</li>
+<li>Old address, bank, or email details. Keep them up to date in each account.</li>
+</ul>
+<p style="margin:8px 0 0">Spot something odd? Run a Crowned check, or send it to us.</p></div></details>
+</div>
+</section>
+
+<div class="help">
+<h2 class="display" style="font-size:22px;margin:0 0 8px">Rather not deal with any of this?</h2>
+<p class="muted" style="line-height:1.6;margin:0 0 16px">We'll handle the follow-up with you, check that everything matched, and help you claim what's waiting. $40 once, and you keep 100% of your royalties.</p>
+<a class="btn" href="mailto:jordanpetan05@gmail.com?subject=Crowned%3A%20help%20me%20after%20registering">Get help</a>
+</div>
+
+<p class="dim" style="font-size:13px;margin-top:32px">Crowned isn't affiliated with ASCAP, BMI, The MLC, or SoundExchange. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></p>
+</main>
+
+<script>
+(function () {
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (x) { return d; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} }
+
+  // ---- Tabs ----
+  var tabs = $$('.tab');
+  function show(id) {
+    tabs.forEach(function (t) { var on = t.getAttribute('aria-controls') === id; t.setAttribute('aria-selected', on); document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
+    try { history.replaceState(null, '', '#' + id.replace('s-', '')); } catch (x) {}
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t.getAttribute('aria-controls')); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); n.click(); }
+    });
+  });
+  function fromHash() { var h = location.hash.replace('#', ''); if (['now', 'months', 'release'].indexOf(h) !== -1) show('s-' + h); }
+  fromHash(); window.addEventListener('hashchange', fromHash);
+
+  // ---- Progress ----
+  var KEY = 'crowned_next_steps', prog = load(KEY, {});
+  function update() {
+    var all = $$('.step'), done = all.filter(function (s) { return prog[s.dataset.id]; }).length;
+    $('#bar').style.width = Math.round(done / all.length * 100) + '%';
+    $('#barText').textContent = done === all.length ? 'All done. Nice work, your songs are set up to pay you.' : done + ' of ' + all.length + ' steps done';
+    ['now', 'months', 'release'].forEach(function (st) {
+      var steps = $$('.step', document.getElementById('s-' + st)), d = steps.filter(function (s) { return prog[s.dataset.id]; }).length;
+      $('[data-count="' + st + '"]').textContent = d === steps.length ? ' ✓' : ' ' + d + '/' + steps.length;
+    });
+  }
+  $$('.step').forEach(function (s) {
+    var box = $('input[type=checkbox]', s); box.checked = !!prog[s.dataset.id]; s.classList.toggle('done', box.checked);
+    box.addEventListener('change', function () {
+      prog[s.dataset.id] = box.checked; store(KEY, prog); s.classList.toggle('done', box.checked); update();
+      // Finished a stage? Move to the next one.
+      var stage = s.closest('.stage'), left = $$('.step', stage).filter(function (x) { return !prog[x.dataset.id]; }).length;
+      if (box.checked && !left) { var next = stage.nextElementSibling; if (next && next.classList.contains('stage')) setTimeout(function () { show(next.id); window.scrollTo({ top: $('.tabs').offsetTop - 16, behavior: 'smooth' }); }, 500); }
+    });
+  });
+  update();
+
+  // ---- Co-writer message (uses the songs from the registration page, if any) ----
+  var draft = load('crowned_register_draft', null), me = (draft && draft.legal_name) || '';
+  var shared = draft && draft.songs ? draft.songs.filter(function (s) { return s.title && s.writers && s.writers.length > 1; }) : [];
+  var lines = shared.map(function (s) { return '• ' + s.title + (s.isrc ? ' (ISRC ' + s.isrc + ')' : '') + ': ' + s.writers.map(function (w) { return w.name + ' ' + w.pct + '%'; }).join(', '); });
+  var msg = 'Hey! I just registered our song' + (shared.length === 1 ? '' : 's') + ' so we both get paid:\n' +
+    (lines.length ? lines.join('\n') : '• [song title]: [your name] [your %], [my name] [my %]') +
+    '\n\nCan you register your share with the same splits in your ASCAP or BMI account and at The MLC? If they don’t match, payments can get held up. This free checklist makes it easy: https://crowned-royalties.netlify.app/register.html' + (me ? '\n\n- ' + me : '');
+  $('#coMsg').textContent = msg;
+  function copy(v, btn, label) {
+    function ok() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function () {});
+    else { var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} t.remove(); }
+  }
+  $('#coCopy').addEventListener('click', function () { copy(msg, this, 'Copy message'); });
+  $('#coShare').addEventListener('click', function () {
+    if (navigator.share) { navigator.share({ text: msg }).catch(function () {}); return; }
+    location.href = 'sms:?&body=' + encodeURIComponent(msg);
+  });
+
+  // ---- Calendar reminder (.ics file, nothing sent anywhere) ----
+  $('#calBtn').addEventListener('click', function () {
+    var d = new Date(); d.setMonth(d.getMonth() + 3); d.setHours(18, 0, 0, 0);
+    function f(x) { return x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+    var end = new Date(d.getTime() + 30 * 60000), url = 'https://crowned-royalties.netlify.app/check.html#history';
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Crowned//Reminder//EN', 'BEGIN:VEVENT',
+      'UID:' + Date.now() + '@crowned-royalties.netlify.app', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(d), 'DTEND:' + f(end),
+      'SUMMARY:Check your royalties on Crowned', 'DESCRIPTION:See which of your songs are now registered and matched: ' + url, 'URL:' + url,
+      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Check your royalties on Crowned', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'crowned-reminder.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    var b = this; b.textContent = 'Added. Check your calendar'; setTimeout(function () { b.textContent = 'Add to my calendar'; }, 2500);
+  });
+})();
+</script>
+<script src="/search.js"></script>
+</body>
+</html>
