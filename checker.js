@@ -8,6 +8,7 @@
   var ALBUM_PAGE = 10;      // API max per page
   var MAX_PAGES = 10;
   var GET_CONCURRENCY = 3;
+  var SPOTIFY_FN = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol)) ? '/.netlify/functions/spotify-artist' : null;
 
   // Returns { platform, kind, id } or null.
   function parseMusicUrl(raw) {
@@ -149,7 +150,16 @@
     } else {
       return Promise.reject(userError('That’s a Spotify ' + link.kind + ' link. Paste your artist page link instead, so we can check all your songs.'));
     }
-    return getId.then(function (id) { return fetchArtistTracks(fetchFn, id); }).then(function (cat) {
+    return getId.then(function (id) {
+      return fetchArtistTracks(fetchFn, id).then(function (cat) {
+        if (cat.tracks.length || !SPOTIFY_FN) return cat;
+        // Not in the public index (common for newer artists): ask Spotify directly.
+        return getJson(fetchFn, SPOTIFY_FN + '?id=' + id).then(function (d) {
+          if (!d || !d.tracks) return cat;
+          return { artist: d.artist || cat.artist, tracks: d.tracks.slice(0, MAX_TRACKS), incomplete: false, viaSpotify: true };
+        }, function (e) { if (e.code === 429) throw e; return cat; });
+      });
+    }).then(function (cat) {
       if (!cat.tracks.length) { var nf = userError('None of your songs showed up in the public royalty records. That usually means they were never registered, so money they’ve earned may be waiting. We can register them for you.'); nf.notFound = true; throw nf; }
       return lookupIsrcs(fetchFn, cat.tracks.map(function (t) { return t.isrc; })).then(function (recs) {
         var rows = cat.tracks.map(function (t) { return classifyTrack(t, recs[t.isrc]); })
