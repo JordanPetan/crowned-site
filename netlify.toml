@@ -1,3 +1,10 @@
 [build]
   publish = "."
   command = ""
+
+# Proxy the credits.fm API through our own domain so browsers don't hit CORS limits.
+[[redirects]]
+  from = "/api/credits/*"
+  to = "https://api.credits.fm/v1/:splat"
+  status = 200
+  force = true

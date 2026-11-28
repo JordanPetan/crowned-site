@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  var API = 'https://api.credits.fm/v1';
+  var API = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol)) ? '/api/credits' : 'https://api.credits.fm/v1';
   var MAX_TRACKS = 100;     // one batch request
   var ALBUM_PAGE = 10;      // API max per page
   var MAX_PAGES = 10;
