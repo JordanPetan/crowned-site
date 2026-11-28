@@ -1,10 +1,10 @@
 // Looks up an artist's tracks and ISRCs from the Spotify Web API (client credentials).
 // Needs SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET set in Netlify environment variables.
-const MAX_TRACKS = 100;
+const MAX_TRACKS = 60;
 const MAX_ALBUM_PAGES = 10;
 const PAGE = 10;          // Spotify's development-mode page size limit
 const TIME_BUDGET_MS = 8000; // stay under the function timeout
-const CONCURRENCY = 5;
+const CONCURRENCY = 2;
 let cached = { token: null, exp: 0 };
 
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
