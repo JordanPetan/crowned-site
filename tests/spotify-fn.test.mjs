@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert';
 import handler, { lookupArtist } from '../netlify/functions/spotify-artist.mjs';
 const ID = '1dfeR4HaWDbWqFHLkxsg1d';
-const res = (status, body, headers = {}) => ({ ok: status < 400, status, json: async () => body, headers: { get: k => headers[k.toLowerCase()] } });
+const res = (status, body, headers = {}) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body), headers: { get: k => headers[k.toLowerCase()] } });
 function mock(log) { return async (url) => { log.push(url);
   if (url.includes('/api/token')) return res(200, { access_token: 'T', expires_in: 3600 });
   if (url.endsWith('/artists/' + ID)) return res(200, { name: 'Small Artist' });

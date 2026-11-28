@@ -15,7 +15,7 @@ async function getToken(fetchFn, id, secret) {
     headers: { 'content-type': 'application/x-www-form-urlencoded',
       authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64') },
     body: 'grant_type=client_credentials' });
-  if (!r.ok) throw Object.assign(new Error('token_' + r.status), { code: 502 });
+  if (!r.ok) { const t = await r.text().catch(() => ''); throw Object.assign(new Error('token_' + r.status + ' ' + t.slice(0, 200)), { code: 502 }); }
   const d = await r.json();
   cached = { token: d.access_token, exp: Date.now() + (d.expires_in - 60) * 1000 };
   return cached.token;
@@ -30,7 +30,7 @@ async function api(fetchFn, token, path, retried) {
   }
   if (r.status === 404) return null;
   if (r.status === 429) throw Object.assign(new Error('rate_limited'), { code: 429 });
-  if (!r.ok) throw Object.assign(new Error('spotify_' + r.status), { code: 502 });
+  if (!r.ok) { const t = await r.text().catch(() => ''); throw Object.assign(new Error('spotify_' + r.status + ' ' + path.split('?')[0] + ' ' + t.slice(0, 200)), { code: 502 }); }
   return r.json();
 }
 
@@ -78,6 +78,7 @@ export default async (req) => {
     if (!res) return json(404, { error: 'artist_not_found' });
     return json(200, res, { 'netlify-cdn-cache-control': 'public, s-maxage=3600' });
   } catch (e) {
+    console.error('spotify-artist failed:', e.message);
     return json(e.code === 429 ? 429 : 502, { error: e.message });
   }
 };
