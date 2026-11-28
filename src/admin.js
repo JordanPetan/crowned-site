@@ -1,4 +1,16 @@
 // /admin: private list of signups. Protected by the ADMIN_PASSWORD setting (any username).
+// Ready-made progress emails, so artists see progress long before the first payment.
+function updates(d, origin) {
+  const name = (d.artist || d.artist_name || '').trim() || 'there';
+  const sign = '\n\nJordan\nCrowned';
+  const mk = (label, subject, body) => ({ label, href: `mailto:${d.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Hi ${name},\n\n${body}${sign}`)}` });
+  return [
+    mk('Registered', 'Your songs are registered', 'Good news: your accounts are set up and your songs are registered. Next, each organization reviews and approves your account, usually within a few weeks. I\u2019ll let you know as each one comes through.'),
+    mk('Approved', 'Your accounts are approved', 'Your accounts are approved. Now your songs get matched to your recordings, which usually takes 1 to 3 months. You can watch them turn green by re-running your check: ' + origin + '/check.html#history'),
+    mk('Matched', 'Your songs are matched', 'Your songs are now matched, so money can reach you. First payments usually arrive within a few months, often with back pay. Make sure your bank details and tax form are in each account so nothing gets held.'),
+    mk('Check-in', 'Quick check-in on your royalties', 'Just checking in. Everything is moving along. Royalties take a few months for everyone, even the biggest artists. Reply anytime if you have questions.'),
+  ];
+}
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function authorized(request, env) {
@@ -43,13 +55,14 @@ export async function onRequest({ request, env }) {
       : `<div>Music: ${d.music_link ? `<a href="${esc(d.music_link)}" target="_blank" rel="noopener">${esc(d.music_link)}</a>` : ''}</div>`;
     return `<div class="c"><div class="top"><b>${esc(name)}</b><span class="tag ${d.form === 'registration' ? 'reg' : ''}">${d.form === 'registration' ? 'Registration' : 'Free check'}</span></div>
       <div class="dim">${esc(when)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></div>${details}
+      <div class="upd">Send update: ${updates(d, url.origin).map(u => `<a href="${esc(u.href)}">${esc(u.label)}</a>`).join(' ')}</div>
       <form method="post" onsubmit="return confirm('Delete this signup for good?')"><input type="hidden" name="delete" value="${esc(r.key)}"><button>Delete</button></form></div>`;
   };
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Signups | Crowned</title>
 <style>body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}.w{max-width:760px;margin:0 auto;padding:24px}a{color:#F2C14E}
 .c{background:#17181B;border:1px solid #2A2B2E;border-radius:14px;padding:16px;margin-top:12px;line-height:1.6;font-size:15px}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .dim{color:#9A9B94;font-size:14px}.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#2A2B2E}.tag.reg{background:#F2C14E;color:#101113}
-pre{white-space:pre-wrap;background:#101113;border:1px solid #2A2B2E;border-radius:10px;padding:10px;font-size:13px}button{font:inherit;font-size:13px;color:#9A9B94;background:none;border:1px solid #3A3B3F;border-radius:99px;padding:5px 12px;margin-top:10px;cursor:pointer}</style></head>
+.upd{margin-top:10px;font-size:13px;color:#9A9B94}.upd a{margin-right:10px}pre{white-space:pre-wrap;background:#101113;border:1px solid #2A2B2E;border-radius:10px;padding:10px;font-size:13px}button{font:inherit;font-size:13px;color:#9A9B94;background:none;border:1px solid #3A3B3F;border-radius:99px;padding:5px 12px;margin-top:10px;cursor:pointer}</style></head>
 <body><div class="w"><h1 style="margin:8px 0 4px">Signups</h1><p class="dim">${keys.length} total${keys.length > shown.length ? `, showing newest ${shown.length}` : ''} · <a href="/admin?format=csv">Download spreadsheet (CSV)</a></p>
 ${rows.length ? rows.map(card).join('') : '<p class="dim">No signups yet. They’ll show up here.</p>'}</div></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });

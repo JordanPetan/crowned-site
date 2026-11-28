@@ -38,7 +38,7 @@ test('admin requires the password, lists, exports, deletes', async () => {
   assert.equal((await admin({ request: new Request('https://site.test/admin', { headers: { authorization: 'Basic ' + btoa('me:wrong') } }), env })).status, 401);
   const auth = { authorization: 'Basic ' + btoa('me:pw') };
   const page = await (await admin({ request: new Request('https://site.test/admin', { headers: auth }), env })).text();
-  assert.match(page, /Janey &lt;b&gt;/); assert.match(page, /1 total/);
+  assert.match(page, /Janey &lt;b&gt;/); assert.match(page, /1 total/); assert.match(page, /Send update/); assert.match(page, /subject=Your%20songs%20are%20registered/);
   const csv = await (await admin({ request: new Request('https://site.test/admin?format=csv', { headers: auth }), env })).text();
   assert.match(csv, /"Janey <b>"/);
   const key = [...store.m.keys()][0];

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signed up but not getting paid? | Crowned</title>
+<meta name="description" content="Already registered but no royalties? We check what we can automatically and build your fix list.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
+a{color:#F2C14E}a:hover{color:#FFD97A}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.muted{color:#B9BAB3}.dim{color:#9A9B94}
+.card{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:22px;margin-top:20px}
+.step{font-size:14px;font-weight:600;color:#F2C14E;margin:0}
+input{font:inherit;font-size:16px;color:#EDEDE8;background:#101113;border:1px solid #3A3B3F;border-radius:10px;padding:13px 14px;width:100%;min-width:0}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid #F2C14E;outline-offset:2px}
+.btn{font:inherit;font-size:16px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn2{font:inherit;font-size:15px;font-weight:600;color:#EDEDE8;background:transparent;border:1px solid #3A3B3F;border-radius:999px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.q{margin-top:18px}.q p{margin:0 0 8px;font-weight:600;line-height:1.45}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{font:inherit;font-size:15px;color:#EDEDE8;background:#101113;border:1px solid #3A3B3F;border-radius:999px;padding:10px 16px;cursor:pointer}
+.opt[aria-pressed="true"]{background:#F2C14E;border-color:#F2C14E;color:#101113;font-weight:600}
+.find{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #2A2B2E}
+.find:first-child{border-top:0}
+.dot{flex:0 0 12px;height:12px;border-radius:50%;margin-top:5px}
+.bad .dot{background:#FF8A3D}.warn .dot{background:#F2C14E}.good .dot{background:#5FD38D}
+.fix{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:20px;margin-top:14px}
+.fix h3{margin:0 0 6px;font-size:18px}
+.fix p{margin:0;color:#C9CAC3;line-height:1.6;font-size:15px}
+.fix ol{margin:10px 0 0;padding-left:20px;color:#C9CAC3;line-height:1.65;font-size:15px}
+.fix .acts{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.err{color:#FFB08A}
+[hidden]{display:none!important}
+
+a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
+</style>
+</head>
+<body>
+<header class="wrap" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="/check.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Instant check</a></nav>
+</header>
+
+<main class="wrap" style="padding-bottom:96px">
+<h1 class="display" style="font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:36px 0 0">Signed up but not getting paid?</h1>
+<p class="muted" style="font-size:17px;line-height:1.6">This is common, and the money is usually already there, just stuck. We'll check what we can see for you, ask four quick questions about what we can't, and give you a fix list.</p>
+
+<div class="card">
+<p class="step">Step 1 of 2: we check for you</p>
+<p class="muted" style="margin:6px 0 12px;font-size:15px;line-height:1.55">Paste your Spotify artist link. We look up every song in the public royalty records to see if it's matched and has a publisher.</p>
+<form id="linkForm" style="display:flex;gap:8px;flex-wrap:wrap">
+<label for="link" class="dim" style="position:absolute;left:-9999px">Spotify artist link</label>
+<input id="link" type="url" inputmode="url" placeholder="https://open.spotify.com/artist/..." style="flex:1 1 260px">
+<button class="btn" id="go" type="submit">Check my songs</button>
+</form>
+<p class="dim" id="status" role="status" aria-live="polite" style="font-size:14px;margin:10px 0 0"></p>
+<div id="auto" hidden style="margin-top:12px"></div>
+<p class="dim" style="font-size:13px;margin:10px 0 0">No Spotify link handy? <button type="button" class="opt" id="skip" style="padding:4px 12px;font-size:13px">Skip this step</button></p>
+</div>
+
+<div class="card">
+<p class="step">Step 2 of 2: four quick questions</p>
+<p class="muted" style="margin:6px 0 0;font-size:15px;line-height:1.55">These are about your accounts, which only you can see. Tap an answer. "Not sure" is fine.</p>
+<div class="q" data-q="payment"><p>Have you added bank details and a tax form in each account (ASCAP or BMI, The MLC, SoundExchange)?</p><div class="opts"><button type="button" class="opt" data-a="yes">Yes, in all</button><button type="button" class="opt" data-a="no">No, or only some</button><button type="button" class="opt" data-a="unsure">Not sure</button></div></div>
+<div class="q" data-q="publisher"><p>How did you join your performing rights organization?</p><div class="opts"><button type="button" class="opt" data-a="writer">ASCAP, writer only</button><button type="button" class="opt" data-a="both">ASCAP, writer and publisher</button><button type="button" class="opt" data-a="bmi">BMI</button><button type="button" class="opt" data-a="none">Haven't joined one</button><button type="button" class="opt" data-a="unsure">Not sure</button></div></div>
+<div class="q" data-q="match"><p>Is your name spelled the same everywhere, and do your co-writers use the same splits as you?</p><div class="opts"><button type="button" class="opt" data-a="yes">Yes</button><button type="button" class="opt" data-a="no">No</button><button type="button" class="opt" data-a="unsure">Not sure</button><button type="button" class="opt" data-a="solo">I write alone</button></div></div>
+<div class="q" data-q="contact"><p>Has your address, email or bank changed since you signed up?</p><div class="opts"><button type="button" class="opt" data-a="yes">Yes</button><button type="button" class="opt" data-a="no">No</button><button type="button" class="opt" data-a="unsure">Not sure</button></div></div>
+<div style="margin-top:22px"><button type="button" class="btn" id="build">Show my fix list</button></div>
+</div>
+
+<section id="plan" hidden style="margin-top:36px" aria-live="polite"></section>
+
+<p class="dim" style="font-size:13px;margin-top:32px">We never ask for your passwords. Crowned isn't affiliated with ASCAP, BMI, The MLC, or SoundExchange. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></p>
+</main>
+
+<script src="/checker.js"></script>
+<script>
+(function () {
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var auto = null; // { unmatched: [titles], noPub: [titles], ok: n, checked: bool }
+
+  // Step 1: automatic check
+  $('#linkForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('#go'); btn.disabled = true; $('#status').className = 'dim'; $('#status').textContent = 'Checking your songs…';
+    CrownedChecker.runCheck($('#link').value).then(function (r) {
+      auto = { artist: r.artist, link: $('#link').value.trim(), checked: true,
+        unmatched: r.rows.filter(function (x) { return x.status === 'unmatched'; }),
+        noPub: r.rows.filter(function (x) { return x.status === 'no_publisher'; }), ok: r.counts.ok, total: r.rows.length };
+      $('#status').textContent = '';
+      var html = '';
+      html += find(auto.unmatched.length ? 'bad' : 'good', auto.unmatched.length ? auto.unmatched.length + ' song' + plural(auto.unmatched.length) + ' not matched to a registered song' : 'All your songs are matched at The MLC', auto.unmatched.length ? 'Streaming money for these can’t reach you yet: ' + list(auto.unmatched) : 'Good, that’s not what’s holding you up.');
+      html += find(auto.noPub.length ? 'warn' : 'good', auto.noPub.length ? auto.noPub.length + ' song' + plural(auto.noPub.length) + ' with no publisher listed' : 'Every matched song has a publisher listed', auto.noPub.length ? 'If you self-publish, part of the money for these may not be collected: ' + list(auto.noPub) : 'Good, nothing missing there.');
+      $('#auto').innerHTML = html; $('#auto').hidden = false;
+    }, function (err) {
+      $('#status').className = 'err';
+      $('#status').textContent = err.notFound ? 'None of your songs showed up in the public royalty records, which usually means they aren’t registered or matched yet. We’ll include that in your fix list.' : err.message;
+      if (err.notFound) auto = { checked: true, notFound: true, unmatched: [], noPub: [], ok: 0, total: 0, link: $('#link').value.trim() };
+    }).then(function () { btn.disabled = false; });
+  });
+  $('#skip').addEventListener('click', function () { auto = { checked: false }; $('.q').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  function plural(n) { return n === 1 ? '' : 's'; }
+  function list(rows) { var t = rows.slice(0, 4).map(function (x) { return x.title; }).join(', '); return esc(t) + (rows.length > 4 ? ' and ' + (rows.length - 4) + ' more' : '') + '.'; }
+  function find(cls, title, detail) { return '<div class="find ' + cls + '"><span class="dot" aria-hidden="true"></span><div><b>' + esc(title) + '</b><div class="muted" style="font-size:14px;line-height:1.55;margin-top:2px">' + detail + '</div></div></div>'; }
+
+  // Step 2: questions
+  var answers = {};
+  $$('.q').forEach(function (q) {
+    q.addEventListener('click', function (e) {
+      var b = e.target.closest('.opt'); if (!b) return;
+      $$('.opt', q).forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+      answers[q.dataset.q] = b.dataset.a;
+    });
+    $$('.opt', q).forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+  });
+
+  // Fix list
+  $('#build').addEventListener('click', function () {
+    var fixes = [], a = answers;
+    if (a.payment !== 'yes') fixes.push({ t: 'Finish your payment setup', why: 'The most common reason: without a tax form and bank details, organizations hold your money until you add them.',
+      steps: ['Log in to each account and find the Payment, Banking or Tax section.', 'Add your bank details for direct deposit and complete the tax form (a W-9 in the US).', 'Look for any "on hold" or "action needed" notice and clear it.'],
+      links: [['ASCAP', 'https://www.ascap.com'], ['BMI', 'https://www.bmi.com'], ['The MLC', 'https://portal.themlc.com'], ['SoundExchange', 'https://www.soundexchange.com']] });
+    if (auto && auto.checked && (auto.unmatched.length || auto.notFound)) fixes.push({ t: 'Match your songs at The MLC', why: auto.notFound ? 'None of your songs showed up in the public records, so streaming money for them is likely sitting unclaimed.' : 'We found ' + auto.unmatched.length + ' song' + plural(auto.unmatched.length) + ' whose recordings aren’t linked to a registered song: ' + list(auto.unmatched),
+      steps: ['Log in to The MLC Portal and check that each song is registered with you as a writer.', 'Search for unmatched recordings of your songs and claim them.', 'Re-run your Crowned check in 1 to 3 months to see them turn green.'],
+      links: [['Open The MLC Portal', 'https://portal.themlc.com'], ['Register missing songs', '/register.html']], prefill: true });
+    else if (!auto || !auto.checked) fixes.push({ t: 'Check that your songs are matched', why: 'A song can be registered while the recording on Spotify isn’t linked to it, so the streams never reach you.',
+      steps: ['Run the instant check with your Spotify artist link.', 'For any song marked "No registered song found," register it or claim the recording at The MLC.'], links: [['Run the instant check', '/check.html']] });
+    if (a.publisher === 'writer' || a.publisher === 'unsure' || (auto && auto.noPub && auto.noPub.length)) fixes.push({ t: 'Collect your publisher share', why: (a.publisher === 'writer' ? 'Joining ASCAP as a writer only means the publisher half of your performance money isn’t being collected. ' : '') + (auto && auto.noPub && auto.noPub.length ? 'We also found ' + auto.noPub.length + ' song' + plural(auto.noPub.length) + ' with no publisher listed at The MLC. ' : '') + 'If you self-publish, you can collect it yourself.',
+      steps: ['At ASCAP, add a publisher account (your own name plus "Music" works). At BMI, self-published writers can collect the publisher share through their writer account.', 'Add yourself as publisher on your songs at The MLC.'], links: [['ASCAP', 'https://www.ascap.com/join'], ['The MLC Portal', 'https://portal.themlc.com']] });
+    if (a.publisher === 'none') fixes.push({ t: 'Join ASCAP or BMI', why: 'Without one, money from radio, venues and live shows can’t reach you at all.', steps: ['Our free checklist walks you through joining as both writer and publisher.'], links: [['Open the checklist', '/register.html']] });
+    if (a.match === 'no' || a.match === 'unsure') fixes.push({ t: 'Make names and splits match', why: 'A nickname in one place, or co-writers registering different splits, can freeze payments.',
+      steps: ['Use the exact same legal name in every account.', 'Agree on splits with your co-writers and have everyone register the same numbers.'], links: [['Make a split sheet', '/split-sheet.html']] });
+    if (a.contact === 'yes' || a.contact === 'unsure') fixes.push({ t: 'Update your contact and bank details', why: 'Payments can bounce or checks go uncashed when an address, email or bank account is out of date.',
+      steps: ['Update your address, email and bank in each account.', 'Ask each organization whether any payments were returned, and request a reissue.'], links: [] });
+
+    var html = '<h2 class="display" style="font-size:32px;letter-spacing:-.5px;margin:0">Your fix list</h2>';
+    if (!fixes.length) html += '<p class="muted" style="line-height:1.6">Everything we can check looks right. New registrations can take a few months to pay out, so this may just be timing. If it’s been longer than six months, let us take a look.</p>';
+    else html += '<p class="muted" style="line-height:1.6;margin:8px 0 0">Start at the top. The first one is the most likely to unlock your money.</p>' + fixes.map(function (f, i) {
+      return '<div class="fix"><h3>' + (i + 1) + '. ' + esc(f.t) + '</h3><p>' + f.why + '</p><ol>' + f.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+        (f.links.length ? '<div class="acts">' + f.links.map(function (l) { var ext = /^https?:/.test(l[1]); return '<a class="btn2" href="' + esc(l[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + (f.prefill && l[1] === '/register.html' ? ' data-prefill="1"' : '') + '>' + esc(l[0]) + '</a>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('');
+    html += '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Rather have us sort it out?</h2><p class="muted" style="line-height:1.6;margin:0 0 16px">We’ll go through each fix with you on a short call. $40 once, paid only after it’s fixed, and you keep 100% of your royalties.</p><a class="btn" href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Crowned: signed up but not getting paid') + '">Get help</a></div>';
+    var plan = $('#plan'); plan.innerHTML = html; plan.hidden = false; plan.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var pre = plan.querySelector('[data-prefill]');
+    if (pre && auto && auto.unmatched && auto.unmatched.length) pre.addEventListener('click', function () {
+      try { sessionStorage.setItem('crowned_prefill', JSON.stringify({ artist: auto.artist || '', link: auto.link || '', songs: auto.unmatched.map(function (x) { return { title: x.title, isrc: x.isrc, date: x.date || '' }; }) })); } catch (x) {}
+    });
+  });
+})();
+</script>
+<script src="/search.js"></script>
+</body>
+</html>

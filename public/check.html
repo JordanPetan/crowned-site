@@ -38,6 +38,8 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
 .diff{background:#1C2A20;border:1px solid #2F5A3A;border-radius:12px;padding:14px 16px;margin:16px 0;color:#CFEFD8;font-size:15px;line-height:1.55}
 
 [hidden]{display:none!important}
+
+a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
 </style>
 </head>
 <body>
@@ -177,9 +179,10 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
       '<div class="stat card ok"><b style="color:#5FD38D">' + c.ok + '</b><span class="muted">registered and matched</span></div></div>';
     if (flagged) {
       html += '<div class="card" style="border-color:#F2C14E;margin-bottom:32px"><p class="display" style="font-size:22px;margin:0 0 8px">Want us to fix it?</p>' +
-        '<p class="muted" style="margin:0 0 16px;line-height:1.6">We’ll register every song, check the places this tool can’t see, and help you claim what’s waiting. $40 once, and you keep 100% of your royalties.</p>' +
+        '<p class="muted" style="margin:0 0 16px;line-height:1.6">We’ll register every song, check the places this tool can’t see, and help you claim what’s waiting. $40 once, paid only after your songs are registered, and you keep 100% of your royalties.</p>' +
         '<a class="btn" href="/register.html" id="fixBtn">Register these ' + flagged + ' songs</a><p style="margin:14px 0 0;font-size:14px"><a href="/#check">Or request a full manual check</a></p></div>';
     }
+    html += '<div class="card" style="margin-bottom:24px"><p style="margin:0;line-height:1.6"><b>Already signed up but not getting paid?</b> <span class="muted">The money is usually stuck somewhere fixable.</span> <a href="/unpaid.html">Find what\u2019s holding it up</a></p></div>';
     if (r.incomplete || r.capped) {
       html += '<p class="dim" style="font-size:14px">' + (r.capped ? 'We checked your first 100 songs. ' : '') + 'The public catalog may be missing some of your releases, so a full check can turn up more.</p>';
     }
