@@ -80,6 +80,7 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
     t = setInterval(function () { i = Math.min(i + 1, msgs.length - 1); status.textContent = msgs[i]; }, 3500);
     CrownedChecker.runCheck(input.value).then(render, function (err) {
       status.className = 'err'; status.textContent = err.message;
+      if (err.notFound) { status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/#check">Register my songs</a>'; }
     }).then(function () { clearInterval(t); btn.disabled = false; });
   });
 

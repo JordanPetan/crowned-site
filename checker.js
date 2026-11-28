@@ -150,7 +150,7 @@
       return Promise.reject(userError('That’s a Spotify ' + link.kind + ' link. Paste your artist page link instead, so we can check all your songs.'));
     }
     return getId.then(function (id) { return fetchArtistTracks(fetchFn, id); }).then(function (cat) {
-      if (!cat.tracks.length) throw userError('We couldn’t find songs for that artist in the public data yet. Request a free manual check and we’ll look ourselves.');
+      if (!cat.tracks.length) { var nf = userError('None of your songs showed up in the public royalty records. That usually means they were never registered, so money they’ve earned may be waiting. We can register them for you.'); nf.notFound = true; throw nf; }
       return lookupIsrcs(fetchFn, cat.tracks.map(function (t) { return t.isrc; })).then(function (recs) {
         var rows = cat.tracks.map(function (t) { return classifyTrack(t, recs[t.isrc]); })
           .filter(function (r, idx) { return recs[cat.tracks[idx].isrc] !== undefined; });
