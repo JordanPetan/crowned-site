@@ -60,7 +60,7 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 <p class="step" style="margin:0">Shortcut</p>
 <label for="autolink" style="margin-top:8px">Paste your Spotify artist link to fill in your songs</label>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="autolink" type="url" inputmode="url" placeholder="https://open.spotify.com/artist/..." style="flex:1 1 260px"><button type="button" class="btn2" id="autoBtn">Fill in my songs</button></div>
-<p class="hint" id="autoStatus" role="status" aria-live="polite">We'll add your released songs with their codes. You just check the writers and splits.</p>
+<p class="hint" id="autoStatus" role="status" aria-live="polite">We'll add your released songs with their codes and release dates. You just check the writers and splits.</p>
 </div>
 <p class="dim" id="restored" hidden style="font-size:14px;margin-top:16px">We saved your progress from last time. <button type="button" id="startOver" style="background:none;border:0;color:#F2C14E;font:inherit;cursor:pointer;padding:0">Start over</button></p>
 <div class="card">
@@ -105,7 +105,7 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 <div style="display:flex;justify-content:space-between;align-items:center"><strong class="songNum"></strong><button type="button" class="x rmSong" aria-label="Remove song">×</button></div>
 <div class="grid2">
 <div><label>Song title</label><input class="title" required></div>
-<div><label>Release date</label><input class="date" type="date"></div>
+<div><label>Release date <span class="dim" style="font-weight:400">(optional)</span></label><input class="date" type="date"></div>
 </div>
 <label>ISRC (optional)</label><input class="isrc" placeholder="e.g. QZABC2412345" autocapitalize="characters">
 <div class="hint">A 12-character code for the recording. Find it in your distributor's dashboard under each release.</div>
@@ -171,7 +171,7 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
       if (!cat.tracks.length) { autoStatus.textContent = 'We couldn\u2019t find your songs automatically. Add them below. It only takes a minute.'; return; }
       if (cat.artist && !$('#artist_name').value) $('#artist_name').value = cat.artist;
       var have = {}; [].forEach.call(songsEl.querySelectorAll('.isrc'), function (i) { if (i.value) have[i.value.toUpperCase()] = 1; });
-      var add = cat.tracks.filter(function (t) { return !have[t.isrc]; }).map(function (t) { return { title: t.name, isrc: t.isrc }; });
+      var add = cat.tracks.filter(function (t) { return !have[t.isrc]; }).map(function (t) { return { title: t.name, isrc: t.isrc, date: t.release_date || '' }; });
       if (!keepExisting && onlyBlank()) setSongs(add); else add.forEach(function (x) { addSong(x); });
       autoStatus.textContent = 'Added ' + add.length + ' song' + (add.length === 1 ? '' : 's') + '. Check the writers and splits for each one, especially songs with co-writers.';
       saveDraft();

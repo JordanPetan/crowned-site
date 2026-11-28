@@ -7,6 +7,9 @@ const TIME_BUDGET_MS = 8000; // stay under the function timeout
 const CONCURRENCY = 2;
 let cached = { token: null, exp: 0 };
 
+// Only full dates (YYYY-MM-DD); a year alone would be a guess.
+export const dayDate = (d, precision) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && (!precision || precision === 'day')) ? d : null;
+
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json', ...extra } });
 
@@ -58,7 +61,7 @@ export async function lookupArtist(artistId, env, fetchFn = fetch) {
       const t = await api(fetchFn, token, tpath);
       for (const tr of (t && t.items) || []) {
         if (trackRefs.length >= MAX_TRACKS) break;
-        trackRefs.push({ id: tr.id, name: tr.name, album_name: al.name });
+        trackRefs.push({ id: tr.id, name: tr.name, album_name: al.name, release_date: dayDate(al.release_date, al.release_date_precision) });
       }
       tpath = t && t.next ? t.next.replace('https://api.spotify.com/v1', '') : null;
     }
@@ -69,7 +72,7 @@ export async function lookupArtist(artistId, env, fetchFn = fetch) {
       const ref = trackRefs[i++];
       const full = await api(fetchFn, token, `/tracks/${ref.id}`);
       const isrc = full && full.external_ids && full.external_ids.isrc && full.external_ids.isrc.toUpperCase();
-      if (isrc && !seen.has(isrc)) { seen.add(isrc); out.push({ name: ref.name, isrc, album_name: ref.album_name }); }
+      if (isrc && !seen.has(isrc)) { seen.add(isrc); out.push({ name: ref.name, isrc, album_name: ref.album_name, release_date: ref.release_date }); }
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));

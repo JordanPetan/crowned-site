@@ -38,6 +38,8 @@
     return null;
   }
 
+  function dayOnly(d) { return d && /^\d{4}-\d{2}-\d{2}/.test(d) ? String(d).slice(0, 10) : null; }
+
   function hasPublisher(w) {
     return w && Array.isArray(w.publishers) && w.publishers.length > 0;
   }
@@ -48,6 +50,7 @@
       title: track.name || (rec && (rec.recording_title || rec.song_title)) || 'Untitled',
       isrc: track.isrc,
       release: track.album_name || null,
+      date: track.release_date || null,
       creditsUrl: 'https://credits.fm/isrc/' + track.isrc
     };
     var writers = rec && Array.isArray(rec.songwriters) ? rec.songwriters : [];
@@ -93,11 +96,13 @@
         if (!d) return;
         artist = artist || (d.artist && d.artist.name) || null;
         if (d.pagination && d.pagination.incomplete) incomplete = true;
+        var albumDates = {};
+        (d.albums || []).forEach(function (a) { var dt = a && (a.release_date || a.date); if (!dt) return; [a.spotify_id, a.id, a.name].forEach(function (k) { if (k) albumDates[k] = dt; }); });
         (d.tracks || []).forEach(function (t) {
           var isrc = t && t.isrc && String(t.isrc).toUpperCase();
           if (!isrc || seen[isrc] || tracks.length >= MAX_TRACKS) return;
           seen[isrc] = true;
-          tracks.push({ name: t.name, isrc: isrc, album_name: t.album_name || null });
+          tracks.push({ name: t.name, isrc: isrc, album_name: t.album_name || null, release_date: dayOnly(t.release_date || albumDates[t.album_spotify_id || t.album_id || t.album_name] || null) });
         });
         var p = d.pagination || {};
         if (p.has_more && tracks.length < MAX_TRACKS && n + 1 < MAX_PAGES) {
