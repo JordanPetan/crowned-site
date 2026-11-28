@@ -1,7 +1,9 @@
 // Looks up an artist's tracks and ISRCs from the Spotify Web API (client credentials).
 // Needs SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET set in Netlify environment variables.
 const MAX_TRACKS = 100;
-const MAX_ALBUM_PAGES = 4;
+const MAX_ALBUM_PAGES = 10;
+const PAGE = 10;          // Spotify's development-mode page size limit
+const TIME_BUDGET_MS = 8000; // stay under the function timeout
 const CONCURRENCY = 5;
 let cached = { token: null, exp: 0 };
 
@@ -39,8 +41,10 @@ export async function lookupArtist(artistId, env, fetchFn = fetch) {
   const artist = await api(fetchFn, token, `/artists/${artistId}`);
   if (!artist) return null;
   const albums = [];
-  let path = `/artists/${artistId}/albums?include_groups=album,single&limit=50`;
-  for (let i = 0; path && i < MAX_ALBUM_PAGES; i++) {
+  const started = Date.now();
+  const outOfTime = () => Date.now() - started > TIME_BUDGET_MS;
+  let path = `/artists/${artistId}/albums?include_groups=album,single&limit=${PAGE}`;
+  for (let i = 0; path && i < MAX_ALBUM_PAGES && !outOfTime(); i++) {
     const page = await api(fetchFn, token, path);
     if (!page) break;
     albums.push(...(page.items || []));
@@ -48,16 +52,20 @@ export async function lookupArtist(artistId, env, fetchFn = fetch) {
   }
   const trackRefs = [];
   for (const al of albums) {
-    if (trackRefs.length >= MAX_TRACKS) break;
-    const t = await api(fetchFn, token, `/albums/${al.id}/tracks?limit=50`);
-    for (const tr of (t && t.items) || []) {
-      if (trackRefs.length >= MAX_TRACKS) break;
-      trackRefs.push({ id: tr.id, name: tr.name, album_name: al.name });
+    if (trackRefs.length >= MAX_TRACKS || outOfTime()) break;
+    let tpath = `/albums/${al.id}/tracks?limit=${PAGE}`;
+    for (let j = 0; tpath && j < 5 && trackRefs.length < MAX_TRACKS; j++) {
+      const t = await api(fetchFn, token, tpath);
+      for (const tr of (t && t.items) || []) {
+        if (trackRefs.length >= MAX_TRACKS) break;
+        trackRefs.push({ id: tr.id, name: tr.name, album_name: al.name });
+      }
+      tpath = t && t.next ? t.next.replace('https://api.spotify.com/v1', '') : null;
     }
   }
   const out = []; const seen = new Set(); let i = 0;
   async function worker() {
-    while (i < trackRefs.length) {
+    while (i < trackRefs.length && !outOfTime()) {
       const ref = trackRefs[i++];
       const full = await api(fetchFn, token, `/tracks/${ref.id}`);
       const isrc = full && full.external_ids && full.external_ids.isrc && full.external_ids.isrc.toUpperCase();
