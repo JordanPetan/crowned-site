@@ -30,6 +30,12 @@ input:focus{outline:2px solid #F2C14E;outline-offset:1px}
 .unmatched .tag{color:#FF8A3D}.no_publisher .tag{color:#F2C14E}.ok .tag{color:#5FD38D}
 .err{color:#FFB08A}
 details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
+.hist{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:20px;margin-top:16px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;margin:8px 6px 0 0;background:#101113;border:1px solid #2A2B2E}
+.lnk{background:none;border:0;color:#F2C14E;font:inherit;font-size:14px;cursor:pointer;padding:0;margin-right:16px}
+.hs{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #2A2B2E;font-size:15px}
+.hs .dot{margin-top:5px}
+.diff{background:#1C2A20;border:1px solid #2F5A3A;border-radius:12px;padding:14px 16px;margin:16px 0;color:#CFEFD8;font-size:15px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -52,6 +58,8 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
 </form>
 
 <section id="results" hidden style="margin-top:48px"></section>
+
+<section id="history" hidden style="margin-top:56px"></section>
 
 <section class="card" style="margin-top:48px">
 <h2 class="display" style="margin:0 0 8px;font-size:22px">What this does and doesn't check</h2>
@@ -88,6 +96,63 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
       if (err.notFound) { savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html">Register my songs</a>'; }
     }).then(function () { clearInterval(t); btn.disabled = false; });
   });
+
+  // ---- Past checks, saved on this device only ----
+  var HIST = 'crowned_check_history', histEl = document.getElementById('history');
+  function loadHist() { try { return JSON.parse(localStorage.getItem(HIST) || '[]'); } catch (x) { return []; } }
+  function saveHist(list) { try { localStorage.setItem(HIST, JSON.stringify(list.slice(0, 10))); } catch (x) {} }
+  function fmtDate(iso) { try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' + new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); } catch (x) { return iso; } }
+  function recordCheck(r) {
+    var list = loadHist(), key = r.artistId || r.artist, prev = null;
+    list = list.filter(function (e) { if ((e.artistId || e.artist) === key) { prev = e; return false; } return true; });
+    list.unshift({ artistId: r.artistId || '', artist: r.artist || 'Unknown artist', at: new Date().toISOString(), counts: r.counts,
+      rows: r.rows.map(function (x) { return { title: x.title, isrc: x.isrc, status: x.status, label: x.label }; }) });
+    saveHist(list); renderHist();
+    return prev;
+  }
+  function diffText(prev, r) {
+    if (!prev) return '';
+    var before = {}; prev.rows.forEach(function (x) { before[x.isrc] = x.status; });
+    var fixed = 0, worse = 0, added = 0;
+    r.rows.forEach(function (x) {
+      if (!(x.isrc in before)) { added++; return; }
+      if (before[x.isrc] !== 'ok' && x.status === 'ok') fixed++;
+      else if (before[x.isrc] === 'ok' && x.status !== 'ok') worse++;
+    });
+    var parts = [];
+    if (fixed) parts.push(fixed + ' song' + (fixed > 1 ? 's are' : ' is') + ' now registered and matched');
+    if (added) parts.push(added + ' new song' + (added > 1 ? 's' : '') + ' checked for the first time');
+    if (worse) parts.push(worse + ' song' + (worse > 1 ? 's' : '') + ' now need' + (worse > 1 ? '' : 's') + ' attention');
+    return '<div class="diff"><b>Since your last check (' + esc(fmtDate(prev.at)) + '):</b> ' + (parts.length ? esc(parts.join('; ')) + '.' : 'nothing has changed yet. Registrations can take a few months to show up.') + '</div>';
+  }
+  function renderHist() {
+    var list = loadHist();
+    if (!list.length) { histEl.hidden = true; histEl.innerHTML = ''; return; }
+    histEl.hidden = false;
+    histEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 class="display" style="font-size:28px;margin:0">Your past checks</h2><button type="button" class="lnk" data-act="clear">Clear history</button></div>' +
+      '<p class="dim" style="font-size:14px;margin:6px 0 0">Saved only on this device. Run a check again anytime to see what\u2019s changed.</p>' +
+      list.map(function (e, i) {
+        var c = e.counts || { unmatched: 0, no_publisher: 0, ok: 0 };
+        return '<div class="hist"><div style="font-weight:600;font-size:18px">' + esc(e.artist) + '</div><div class="dim" style="font-size:13px">' + esc(fmtDate(e.at)) + ' \u00b7 ' + e.rows.length + ' songs</div>' +
+          '<span class="chip" style="color:#FF8A3D">' + c.unmatched + ' not registered</span><span class="chip" style="color:#F2C14E">' + c.no_publisher + ' no publisher</span><span class="chip" style="color:#5FD38D">' + c.ok + ' matched</span>' +
+          '<details><summary>See songs</summary>' + e.rows.map(function (x) {
+            return '<div class="hs ' + esc(x.status) + '"><span class="dot" aria-hidden="true"></span><div><div style="font-weight:600">' + esc(x.title) + '</div><div class="tag" style="font-size:12px;margin-top:2px">' + esc(x.label) + '</div></div></div>';
+          }).join('') + '</details>' +
+          '<div style="margin-top:14px">' + (e.artistId ? '<button type="button" class="lnk" data-act="again" data-i="' + i + '">Check again</button>' : '') +
+          (c.unmatched + c.no_publisher ? '<button type="button" class="lnk" data-act="fix" data-i="' + i + '">Register flagged songs</button>' : '') +
+          '<button type="button" class="lnk" data-act="remove" data-i="' + i + '" style="color:#9A9B94">Remove</button></div></div>';
+      }).join('');
+  }
+  histEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var list = loadHist(), i = +b.getAttribute('data-i'), act = b.getAttribute('data-act');
+    if (act === 'clear') { if (confirmClear()) { saveHist([]); renderHist(); } return; }
+    if (act === 'remove') { list.splice(i, 1); saveHist(list); renderHist(); return; }
+    if (act === 'again') { input.value = 'https://open.spotify.com/artist/' + list[i].artistId; window.scrollTo(0, 0); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); return; }
+    if (act === 'fix') { var en = list[i]; savePrefill({ artist: en.artist, link: en.artistId ? 'https://open.spotify.com/artist/' + en.artistId : '', songs: en.rows.filter(function (x) { return x.status !== 'ok'; }).map(function (x) { return { title: x.title, isrc: x.isrc }; }) }); location.href = '/register.html'; }
+  });
+  function confirmClear() { return true; } // one tap; history is easy to rebuild by checking again
+  renderHist();
 
   // Shareable links: /check.html?artist=SPOTIFY_ID runs the check automatically
   var qid = new URLSearchParams(location.search).get('artist');
@@ -127,6 +192,9 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
         '</div></div>';
     }).join('');
     html += '<div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="shareBtn" style="background:transparent;color:#EDEDE8;border:1px solid #3A3B3F;font-size:16px">Share these results</button></div>';
+    var prevCheck = recordCheck(r);
+    var d = diffText(prevCheck, r);
+    if (d) html = html.replace('<div class="stats">', d + '<div class="stats">');
     out.innerHTML = html; out.hidden = false;
     var flaggedRows = r.rows.filter(function (x) { return x.status !== 'ok'; });
     savePrefill({ artist: r.artist || '', link: input.value.trim(), songs: flaggedRows.map(function (x) { return { title: x.title, isrc: x.isrc }; }) });

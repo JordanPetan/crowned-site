@@ -16,6 +16,8 @@
       keys: ['save', 'progress', 'come back', 'later', 'draft', 'resume', 'continue'] },
     { title: 'Email or print your checklist', url: '/register.html', desc: 'Send the checklist to your inbox or save it as a PDF.',
       keys: ['email', 'print', 'pdf', 'download', 'send to myself', 'copy'] },
+    { title: 'Your past checks', url: '/check.html#history', desc: 'See songs you\u2019ve already checked, their results, and what changed since last time.',
+      keys: ['history', 'past checks', 'previous', 'already checked', 'old results', 'last check', 'saved results', 'my checks', 'compare', 'changes'] },
     { title: 'Share your results', url: '/check.html', desc: 'Get a link to your check that you can text to a bandmate or manager.',
       keys: ['share', 'send', 'link', 'text', 'bandmate', 'manager'] },
     { title: 'Request a full manual check', url: '/#check', desc: 'Free. We check every place your money can hide and send your report within a week.',
@@ -157,7 +159,7 @@
     function item(e) { return '<a class="cs-r" href="' + esc(e.url) + '"><b>' + esc(e.title) + '</b><span>' + esc(e.desc) + '</span></a>'; }
     function render() {
       var r = search(input.value), html;
-      if (r.kind === 'empty') html = '<div class="cs-lbl">Popular</div>' + [0, 1, 8, 9].map(function (i) { return item(INDEX[i]); }).join('');
+      if (r.kind === 'empty') html = '<div class="cs-lbl">Popular</div>' + INDEX.filter(function (e) { return /^(Instant royalty check|Register your songs|Pricing|Book a call)/.test(e.title); }).map(item).join('');
       else if (r.kind === 'match') html = '<div class="cs-lbl">' + (r.results.length === 1 ? 'Result' : 'Results') + '</div>' + r.results.map(item).join('');
       else if (r.kind === 'close') html = '<div class="cs-lbl">No exact match. Closest to “' + esc(input.value.trim()) + '”</div>' + r.results.map(item).join('');
       else html = '<div class="cs-none"><b style="color:#EDEDE8">No results found for “' + esc(input.value.trim()) + '”.</b><br>Try words like <i>register</i>, <i>pricing</i>, or <i>splits</i>, or <a href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Question about Crowned: ' + input.value.trim()) + '">ask us directly</a>.</div>';
