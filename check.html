@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instant royalty check | Crowned</title>
+<meta name="description" content="Paste your Spotify artist link and see which of your songs may have unclaimed royalties.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
+a{color:#F2C14E}a:hover{color:#FFD97A}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px}
+.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+input{font:inherit;font-size:16px;color:#EDEDE8;background:#101113;border:1px solid #3A3B3F;border-radius:10px;padding:14px 16px;width:100%}
+input:focus{outline:2px solid #F2C14E;outline-offset:1px}
+.btn{font:inherit;font-size:18px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:16px 28px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.6;cursor:wait}
+.card{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:24px}
+.muted{color:#B9BAB3}.dim{color:#9A9B94}
+.stats{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0}
+.stat{flex:1 1 180px}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:44px;line-height:1}
+.row{border-top:1px solid #2A2B2E;padding:18px 0;display:flex;gap:16px;align-items:flex-start}
+.dot{flex:0 0 12px;height:12px;border-radius:50%;margin-top:6px}
+.unmatched .dot{background:#FF8A3D}.no_publisher .dot{background:#F2C14E}.ok .dot{background:#5FD38D}
+.tag{font-size:13px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.unmatched .tag{color:#FF8A3D}.no_publisher .tag{color:#F2C14E}.ok .tag{color:#5FD38D}
+.err{color:#FFB08A}
+details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="wrap" style="padding-top:24px;padding-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<a href="/#check" style="color:#B9BAB3;text-decoration:none;font-size:15px">Get a full manual check</a>
+</header>
+
+<main class="wrap" style="padding-bottom:96px">
+<p class="tag" style="color:#F2C14E;margin:40px 0 16px">Instant check · free</p>
+<h1 class="display" style="font-size:clamp(36px,6vw,64px);line-height:1.05;letter-spacing:-1.5px;margin:0">See which of your songs may have money waiting.</h1>
+<p class="muted" style="font-size:18px;line-height:1.6;max-width:640px">Paste your Spotify artist link. We check each song against public MLC records, which is where songwriter streaming money waits until a song is registered.</p>
+
+<form id="f" class="card" style="margin-top:32px;display:flex;flex-direction:column;gap:12px">
+<label for="link" style="font-weight:500;font-size:14px">Your artist page link</label>
+<input id="link" name="link" type="url" inputmode="url" required placeholder="https://open.spotify.com/artist/..." aria-describedby="hint">
+<span id="hint" class="dim" style="font-size:13px">On Spotify: open your artist page, tap ··· then Share, then Copy link to artist.</span>
+<div><button class="btn" id="go" type="submit">Check my songs</button></div>
+<p id="status" class="dim" role="status" aria-live="polite" style="margin:0;font-size:15px"></p>
+</form>
+
+<section id="results" hidden style="margin-top:48px"></section>
+
+<section class="card" style="margin-top:48px">
+<h2 class="display" style="margin:0 0 8px;font-size:22px">What this does and doesn't check</h2>
+<p class="muted" style="margin:0;line-height:1.6;font-size:15px">This instant check only covers the MLC, which handles songwriter streaming royalties in the US. It can't see ASCAP, BMI, SoundExchange, or session-player money. Public records can lag behind, so treat the results as leads, not proof. A full manual check covers everything.</p>
+</section>
+</main>
+
+<footer style="border-top:1px solid #2A2B2E">
+<div class="wrap dim" style="padding:28px 24px;font-size:13px;line-height:1.6">Song data from <a href="https://credits.fm" style="color:#9A9B94">Credits.fm</a>, sourced from the Mechanical Licensing Collective (CC BY 4.0). Crowned isn't affiliated with the MLC.</div>
+</footer>
+
+<script src="/checker.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('f'), input = document.getElementById('link');
+  var btn = document.getElementById('go'), status = document.getElementById('status');
+  var out = document.getElementById('results');
+  var msgs = ['Finding your songs…', 'Checking MLC records…', 'Almost there…'], t;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    btn.disabled = true; out.hidden = true; status.className = 'dim';
+    var i = 0; status.textContent = msgs[0];
+    t = setInterval(function () { i = Math.min(i + 1, msgs.length - 1); status.textContent = msgs[i]; }, 3500);
+    CrownedChecker.runCheck(input.value).then(render, function (err) {
+      status.className = 'err'; status.textContent = err.message;
+    }).then(function () { clearInterval(t); btn.disabled = false; });
+  });
+
+  function render(r) {
+    status.textContent = '';
+    var c = r.counts, total = r.rows.length, flagged = c.unmatched + c.no_publisher;
+    var head = flagged
+      ? flagged + ' of your ' + total + ' songs need attention.'
+      : 'All ' + total + ' songs we found look registered at the MLC.';
+    var html = '<h2 class="display" style="font-size:36px;letter-spacing:-1px;margin:0">' + esc(r.artist || 'Your results') + '</h2>' +
+      '<p class="muted" style="font-size:18px;margin:8px 0 0">' + esc(head) + '</p>' +
+      '<div class="stats">' +
+      '<div class="stat card unmatched"><b style="color:#FF8A3D">' + c.unmatched + '</b><span class="muted">no registered song found</span></div>' +
+      '<div class="stat card no_publisher"><b style="color:#F2C14E">' + c.no_publisher + '</b><span class="muted">no publisher listed</span></div>' +
+      '<div class="stat card ok"><b style="color:#5FD38D">' + c.ok + '</b><span class="muted">registered and matched</span></div></div>';
+    if (flagged) {
+      html += '<div class="card" style="border-color:#F2C14E;margin-bottom:32px"><p class="display" style="font-size:22px;margin:0 0 8px">Want us to fix it?</p>' +
+        '<p class="muted" style="margin:0 0 16px;line-height:1.6">We’ll register every song, check the places this tool can’t see, and help you claim what’s waiting. $40 once, and you keep 100% of your royalties.</p>' +
+        '<a class="btn" href="/#check">Get my full check</a></div>';
+    }
+    if (r.incomplete || r.capped) {
+      html += '<p class="dim" style="font-size:14px">' + (r.capped ? 'We checked your first 100 songs. ' : '') + 'The public catalog may be missing some of your releases, so a full check can turn up more.</p>';
+    }
+    html += r.rows.map(function (row) {
+      return '<div class="row ' + row.status + '"><span class="dot" aria-hidden="true"></span><div style="flex:1">' +
+        '<div style="font-weight:600;font-size:17px">' + esc(row.title) + '</div>' +
+        (row.release ? '<div class="dim" style="font-size:14px">' + esc(row.release) + '</div>' : '') +
+        '<div class="tag" style="margin-top:6px">' + esc(row.label) + '</div>' +
+        '<div class="muted" style="font-size:15px;line-height:1.55;margin-top:4px">' + esc(row.detail) + '</div>' +
+        '<div class="dim" style="font-size:13px;margin-top:6px">ISRC ' + esc(row.isrc) + ' · <a href="' + esc(row.creditsUrl) + '" target="_blank" rel="noopener" style="color:#9A9B94">details</a>' +
+        (row.mlcUrl ? ' · <a href="' + esc(row.mlcUrl) + '" target="_blank" rel="noopener" style="color:#9A9B94">MLC record</a>' : '') + '</div>' +
+        '</div></div>';
+    }).join('');
+    out.innerHTML = html; out.hidden = false;
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+})();
+</script>
+</body>
+</html>
