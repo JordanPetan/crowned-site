@@ -21,7 +21,7 @@ input,select{font:inherit;font-size:16px;color:#EDEDE8;background:#101113;border
 input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 .hint{font-size:13px;color:#9A9B94;margin-top:4px}
 .btn{font:inherit;font-size:17px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:14px 26px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn2{font:inherit;font-size:15px;font-weight:600;color:#EDEDE8;background:transparent;border:1px solid #3A3B3F;border-radius:999px;padding:10px 18px;cursor:pointer}
+.btn2{text-decoration:none;display:inline-block;font:inherit;font-size:15px;font-weight:600;color:#EDEDE8;background:transparent;border:1px solid #3A3B3F;border-radius:999px;padding:10px 18px;cursor:pointer}
 .song{border:1px solid #2A2B2E;border-radius:12px;padding:16px;margin-top:16px}
 .writer{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:end;margin-top:8px}
 .x{background:none;border:0;color:#9A9B94;font-size:22px;cursor:pointer;padding:8px}
@@ -32,6 +32,10 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 .copy span{overflow-wrap:anywhere}
 .step{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E}
 .done{color:#5FD38D}
+.tick{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:600;cursor:pointer}
+.tick input{width:22px;height:22px;accent-color:#5FD38D}
+.card.is-done{opacity:.6}
+@media print{body{background:#fff;color:#000}.card,.song,.copy{background:#fff!important;border-color:#bbb!important}.muted,.dim,p,li{color:#222!important}.btn,.btn2,.cp,header,.noprint{display:none!important}a{color:#000}}
 </style>
 </head>
 <body>
@@ -52,6 +56,13 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 <p class="muted" style="font-size:18px;line-height:1.6">Tell us about your songs once. You'll get a personal checklist with direct links and every answer ready to copy and paste. Signing up with these organizations is always free.</p>
 
 <form id="reg" novalidate>
+<div class="card" style="border-color:#F2C14E">
+<p class="step" style="margin:0">Shortcut</p>
+<label for="autolink" style="margin-top:8px">Paste your Spotify artist link to fill in your songs</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="autolink" type="url" inputmode="url" placeholder="https://open.spotify.com/artist/..." style="flex:1 1 260px"><button type="button" class="btn2" id="autoBtn">Fill in my songs</button></div>
+<p class="hint" id="autoStatus" role="status" aria-live="polite">We'll add your released songs with their codes. You just check the writers and splits.</p>
+</div>
+<p class="dim" id="restored" hidden style="font-size:14px;margin-top:16px">We saved your progress from last time. <button type="button" id="startOver" style="background:none;border:0;color:#F2C14E;font:inherit;cursor:pointer;padding:0">Start over</button></p>
 <div class="card">
 <p class="step" style="margin:0">1 · About you</p>
 <div class="grid2">
@@ -104,6 +115,7 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 </div>
 </template>
 
+<script src="/checker.js"></script>
 <script>
 (function () {
   var songsEl = document.getElementById('songs');
@@ -120,10 +132,21 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
   function renumber() {
     [].forEach.call(songsEl.children, function (s, i) { $('.songNum', s).textContent = 'Song ' + (i + 1); $('.rmSong', s).hidden = songsEl.children.length === 1; });
   }
-  function addSong() {
+  function addSong(data) {
     var s = tpl.content.firstElementChild.cloneNode(true);
-    $('.writers', s).appendChild(writerRow($('#legal_name').value, 100));
+    data = data || {};
+    $('.title', s).value = data.title || ''; $('.date', s).value = data.date || ''; $('.isrc', s).value = data.isrc || '';
+    var ws = data.writers && data.writers.length ? data.writers : [{ name: $('#legal_name').value, pct: 100 }];
+    ws.forEach(function (w, i) { var row = writerRow(w.name, w.pct); if (i === 0 && data.writers) $('.wname', row).dataset.touched = '1'; $('.writers', s).appendChild(row); });
     songsEl.appendChild(s); renumber();
+  }
+  function setSongs(list) {
+    songsEl.innerHTML = '';
+    if (!list || !list.length) { addSong(); return; }
+    list.forEach(function (x) { addSong(x); });
+  }
+  function onlyBlank() {
+    return songsEl.children.length === 1 && !$('.title', songsEl.children[0]).value.trim();
   }
   songsEl.addEventListener('click', function (e) {
     var s = e.target.closest('.song');
@@ -131,13 +154,61 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
     if (e.target.classList.contains('rmWriter') && $('.writers', s).children.length > 1) e.target.parentNode.remove();
     if (e.target.classList.contains('rmSong')) { s.remove(); renumber(); }
   });
-  document.getElementById('addSong').addEventListener('click', addSong);
+  document.getElementById('addSong').addEventListener('click', function () { addSong(); });
   // Keep the first writer's name in sync with the legal name until edited
   $('#legal_name').addEventListener('input', function () {
     [].forEach.call(songsEl.querySelectorAll('.writers .writer:first-child .wname'), function (w) { if (!w.dataset.touched) w.value = $('#legal_name').value; });
   });
   songsEl.addEventListener('input', function (e) { if (e.target.classList.contains('wname')) e.target.dataset.touched = '1'; });
   addSong();
+
+  // ---- Autofill from a Spotify link ----
+  var autoStatus = document.getElementById('autoStatus');
+  function autofill(link, keepExisting) {
+    if (!window.CrownedChecker) return;
+    autoStatus.textContent = 'Finding your songs\u2026';
+    return CrownedChecker.getCatalog(link).then(function (cat) {
+      if (!cat.tracks.length) { autoStatus.textContent = 'We couldn\u2019t find your songs automatically. Add them below. It only takes a minute.'; return; }
+      if (cat.artist && !$('#artist_name').value) $('#artist_name').value = cat.artist;
+      var have = {}; [].forEach.call(songsEl.querySelectorAll('.isrc'), function (i) { if (i.value) have[i.value.toUpperCase()] = 1; });
+      var add = cat.tracks.filter(function (t) { return !have[t.isrc]; }).map(function (t) { return { title: t.name, isrc: t.isrc }; });
+      if (!keepExisting && onlyBlank()) setSongs(add); else add.forEach(function (x) { addSong(x); });
+      autoStatus.textContent = 'Added ' + add.length + ' song' + (add.length === 1 ? '' : 's') + '. Check the writers and splits for each one, especially songs with co-writers.';
+      saveDraft();
+    }, function (e) { autoStatus.textContent = e.message; });
+  }
+  document.getElementById('autoBtn').addEventListener('click', function () { autofill($('#autolink').value); });
+
+  // ---- Save progress on this device ----
+  var DRAFT = 'crowned_register_draft', timer;
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} }
+  function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { return null; } }
+  function saveDraft() { clearTimeout(timer); timer = setTimeout(function () { store(DRAFT, collect()); }, 300); }
+  document.getElementById('reg').addEventListener('input', saveDraft);
+  document.getElementById('reg').addEventListener('change', saveDraft);
+  document.getElementById('startOver').addEventListener('click', function () {
+    store(DRAFT, null); ['legal_name', 'artist_name', 'email', 'autolink'].forEach(function (k) { $('#' + k).value = ''; });
+    ['distributor'].forEach(function (k) { $('#' + k).value = ''; }); $('#pro').value = 'none'; $('#mlc').value = 'no'; $('#soundexchange').value = 'no';
+    setSongs([]); document.getElementById('restored').hidden = true;
+  });
+
+  var prefill = null; try { prefill = JSON.parse(sessionStorage.getItem('crowned_prefill') || 'null'); sessionStorage.removeItem('crowned_prefill'); } catch (x) {}
+  var draft = load(DRAFT);
+  if (draft && (draft.legal_name || (draft.songs && draft.songs.some(function (s) { return s.title; })))) {
+    ['legal_name', 'artist_name', 'email', 'distributor', 'pro', 'mlc', 'soundexchange'].forEach(function (k) { if (draft[k]) $('#' + k).value = draft[k]; });
+    setSongs(draft.songs.filter(function (s) { return s.title || s.isrc; }).map(function (s) { return { title: s.title, date: s.date, isrc: s.isrc, writers: s.writers }; }));
+    document.getElementById('restored').hidden = false;
+  }
+  if (prefill) {
+    if (prefill.artist && !$('#artist_name').value) $('#artist_name').value = prefill.artist;
+    if (prefill.link) $('#autolink').value = prefill.link;
+    if (prefill.songs && prefill.songs.length) {
+      var have = {}; [].forEach.call(songsEl.querySelectorAll('.isrc'), function (i) { if (i.value) have[i.value.toUpperCase()] = 1; });
+      var add = prefill.songs.filter(function (s) { return !have[(s.isrc || '').toUpperCase()]; });
+      if (onlyBlank()) setSongs(add); else add.forEach(function (x) { addSong(x); });
+      autoStatus.textContent = 'We added the ' + prefill.songs.length + ' song' + (prefill.songs.length === 1 ? '' : 's') + ' from your check that need registering. Check the writers and splits.';
+    } else if (prefill.link) { autofill(prefill.link, true); }
+  }
 
   function collect() {
     var songs = [].map.call(songsEl.children, function (s) {
@@ -197,7 +268,18 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
     return '<div class="card"><p class="step" style="margin:0">Step ' + n + '</p><h2 class="display" style="font-size:26px;margin:6px 0 8px">' + title + '</h2>' +
       '<p class="muted" style="line-height:1.6;margin:0 0 12px">' + why + '</p>' +
       '<p class="dim" style="font-size:14px;margin:0 0 4px">Have ready:</p><ul class="muted" style="margin:0 0 16px;padding-left:20px;line-height:1.7">' + needs.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-      '<a class="btn" href="' + link + '" target="_blank" rel="noopener">' + linkText + '</a>' + (extra || '') + '</div>';
+      '<a class="btn" href="' + link + '" target="_blank" rel="noopener">' + linkText + '</a>' + (extra || '') +
+      '<label class="tick noprint"><input type="checkbox" class="doneBox" data-step="' + esc(title) + '"> I finished this step</label></div>';
+  }
+
+  function planText(d) {
+    var lines = ['Your Crowned registration checklist', ''];
+    if (d.pro === 'none' || d.pro === 'unsure') lines.push('[ ] Join ASCAP as a writer AND publisher (one application): https://www.ascap.com/join');
+    else if (d.pro === 'ascap_writer') lines.push('[ ] Add a publisher account at ASCAP: https://www.ascap.com/join');
+    if (d.mlc !== 'yes') lines.push('[ ] Join The MLC as a self-administered songwriter and register your songs: https://www.themlc.com/membership');
+    if (d.soundexchange !== 'yes') lines.push('[ ] Register with SoundExchange as a Performer: https://register.soundexchange.com/welcome');
+    lines.push('', 'Your songs:', songsText(d), '', 'Enter your Social Security number and bank details only on those official sites. Never send them to anyone by email.', '', 'Want help? Reply to jordanpetan05@gmail.com and we\u2019ll do it with you. https://crowned-royalties.netlify.app');
+    return lines.join('\n');
   }
 
   function showPlan(d) {
@@ -228,8 +310,22 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
       '<p class="muted" style="line-height:1.6;margin:0 0 16px">We’ve got your info. We’ll get on a 30-minute call, sign you up together, register every song, and check back that it all matched. $40 once, and you keep 100% of your royalties.</p>' +
       '<a class="btn" href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Crowned: help me register (' + d.artist_name + ')') + '">Book my call</a></div>' +
       '<p class="dim" style="font-size:13px;margin-top:24px">Signing up with ASCAP, The MLC and SoundExchange is free. Crowned isn’t affiliated with any of them. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></p>';
+    if (!allDone) {
+      html = html.replace('<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Rather have us',
+        '<div class="noprint" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px"><a class="btn2" id="emailMe" href="#">Email me this checklist</a><button type="button" class="btn2" onclick="window.print()">Print or save as PDF</button><button type="button" class="btn2" id="editAnswers">Edit my answers</button></div>' +
+        '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Rather have us');
+    }
     var plan = document.getElementById('plan');
     plan.innerHTML = html; plan.hidden = false; document.getElementById('intake').hidden = true;
+    var PROG = 'crowned_progress_' + (d.email || '').toLowerCase(), prog = load(PROG) || {};
+    [].forEach.call(plan.querySelectorAll('.doneBox'), function (b) {
+      var card = b.closest('.card'); b.checked = !!prog[b.dataset.step]; card.classList.toggle('is-done', b.checked);
+      b.addEventListener('change', function () { prog[b.dataset.step] = b.checked; store(PROG, prog); card.classList.toggle('is-done', b.checked); });
+    });
+    var em = document.getElementById('emailMe');
+    if (em) em.href = 'mailto:' + encodeURIComponent(d.email) + '?subject=' + encodeURIComponent('My Crowned registration checklist') + '&body=' + encodeURIComponent(planText(d));
+    var ed = document.getElementById('editAnswers');
+    if (ed) ed.addEventListener('click', function () { plan.hidden = true; document.getElementById('intake').hidden = false; window.scrollTo(0, 0); });
     window.scrollTo(0, 0);
   }
 

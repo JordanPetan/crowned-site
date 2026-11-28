@@ -73,6 +73,11 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  function savePrefill(obj) { try { sessionStorage.setItem('crowned_prefill', JSON.stringify(obj)); } catch (x) {} }
+  function copyText(v, ok) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(v).then(ok, function () {}); return; }
+    var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} t.remove();
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     btn.disabled = true; out.hidden = true; status.className = 'dim';
@@ -80,9 +85,16 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
     t = setInterval(function () { i = Math.min(i + 1, msgs.length - 1); status.textContent = msgs[i]; }, 3500);
     CrownedChecker.runCheck(input.value).then(render, function (err) {
       status.className = 'err'; status.textContent = err.message;
-      if (err.notFound) { status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html">Register my songs</a>'; }
+      if (err.notFound) { savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html">Register my songs</a>'; }
     }).then(function () { clearInterval(t); btn.disabled = false; });
   });
+
+  // Shareable links: /check.html?artist=SPOTIFY_ID runs the check automatically
+  var qid = new URLSearchParams(location.search).get('artist');
+  if (qid && /^[A-Za-z0-9]{22}$/.test(qid)) {
+    input.value = 'https://open.spotify.com/artist/' + qid;
+    setTimeout(function () { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }, 0);
+  }
 
   function render(r) {
     status.textContent = '';
@@ -99,7 +111,7 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
     if (flagged) {
       html += '<div class="card" style="border-color:#F2C14E;margin-bottom:32px"><p class="display" style="font-size:22px;margin:0 0 8px">Want us to fix it?</p>' +
         '<p class="muted" style="margin:0 0 16px;line-height:1.6">We’ll register every song, check the places this tool can’t see, and help you claim what’s waiting. $40 once, and you keep 100% of your royalties.</p>' +
-        '<a class="btn" href="/#check">Get my full check</a></div>';
+        '<a class="btn" href="/register.html" id="fixBtn">Register these ' + flagged + ' songs</a> <a href="/#check" style="margin-left:12px">or get a full check</a></div>';
     }
     if (r.incomplete || r.capped) {
       html += '<p class="dim" style="font-size:14px">' + (r.capped ? 'We checked your first 100 songs. ' : '') + 'The public catalog may be missing some of your releases, so a full check can turn up more.</p>';
@@ -114,7 +126,16 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
         (row.mlcUrl ? ' · <a href="' + esc(row.mlcUrl) + '" target="_blank" rel="noopener" style="color:#9A9B94">MLC record</a>' : '') + '</div>' +
         '</div></div>';
     }).join('');
+    html += '<div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="shareBtn" style="background:transparent;color:#EDEDE8;border:1px solid #3A3B3F;font-size:16px">Share these results</button></div>';
     out.innerHTML = html; out.hidden = false;
+    var flaggedRows = r.rows.filter(function (x) { return x.status !== 'ok'; });
+    savePrefill({ artist: r.artist || '', link: input.value.trim(), songs: flaggedRows.map(function (x) { return { title: x.title, isrc: x.isrc }; }) });
+    var shareUrl = location.origin + '/check.html?artist=' + encodeURIComponent(r.artistId || '');
+    document.getElementById('shareBtn').addEventListener('click', function () {
+      var b = this, text = (r.artist || 'My') + ' royalty check on Crowned';
+      if (navigator.share) { navigator.share({ title: text, url: shareUrl }).catch(function () {}); return; }
+      copyText(shareUrl, function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Share these results'; }, 1800); });
+    });
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 })();

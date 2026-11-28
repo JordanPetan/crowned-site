@@ -134,33 +134,46 @@
     });
   }
 
-  function runCheck(rawUrl, fetchFn) {
+  // Resolve a link to { id, artist, tracks, incomplete }. Shared by the checker and the registration page.
+  function getCatalog(rawUrl, fetchFn) {
     fetchFn = fetchFn || root.fetch.bind(root);
     var link = parseMusicUrl(rawUrl);
-    if (!link) return Promise.reject(userError('That doesn’t look like a Spotify or Apple Music link. Paste the link to your artist page.'));
+    if (!link) return Promise.reject(userError('That doesn\u2019t look like a Spotify or Apple Music link. Paste the link to your artist page.'));
     var getId;
     if (link.platform === 'spotify' && link.kind === 'artist') {
       getId = Promise.resolve(link.id);
     } else if (link.platform === 'apple') {
       getId = getJson(fetchFn, API + '/lookup?url=' + encodeURIComponent(link.url)).then(function (d) {
         var id = d && (d.spotify_id || (d.artist && d.artist.spotify_id));
-        if (!id) throw userError('We couldn’t read that Apple Music link yet. Your Spotify artist link works best.');
+        if (!id) throw userError('We couldn\u2019t read that Apple Music link yet. Your Spotify artist link works best.');
         return id;
-      }, function () { throw userError('We couldn’t read that Apple Music link yet. Your Spotify artist link works best.'); });
+      }, function () { throw userError('We couldn\u2019t read that Apple Music link yet. Your Spotify artist link works best.'); });
     } else {
-      return Promise.reject(userError('That’s a Spotify ' + link.kind + ' link. Paste your artist page link instead, so we can check all your songs.'));
+      return Promise.reject(userError('That\u2019s a Spotify ' + link.kind + ' link. Paste your artist page link instead, so we can check all your songs.'));
     }
     return getId.then(function (id) {
       return fetchArtistTracks(fetchFn, id).then(function (cat) {
+        cat.id = id;
         if (cat.tracks.length || !SPOTIFY_FN) return cat;
         // Not in the public index (common for newer artists): ask Spotify directly.
         return getJson(fetchFn, SPOTIFY_FN + '?id=' + id).then(function (d) {
           if (!d || !d.tracks) return cat;
-          return { artist: d.artist || cat.artist, tracks: d.tracks.slice(0, MAX_TRACKS), incomplete: false, viaSpotify: true };
+          return { id: id, artist: d.artist || cat.artist, tracks: d.tracks.slice(0, MAX_TRACKS), incomplete: false, viaSpotify: true };
         }, function (e) { if (e.code === 429) throw e; return cat; });
       });
-    }).then(function (cat) {
-      if (!cat.tracks.length) { var nf = userError('None of your songs showed up in the public royalty records. That usually means they were never registered, so money they’ve earned may be waiting. We can register them for you.'); nf.notFound = true; throw nf; }
+    }).catch(friendly);
+  }
+
+  function friendly(e) {
+    if (e.userFacing) throw e;
+    if (e.code === 429) throw userError('Lots of people are checking right now. Wait a minute and try again.');
+    throw userError('Something went wrong reaching the royalty database. Try again in a minute, or request a free manual check.');
+  }
+
+  function runCheck(rawUrl, fetchFn) {
+    fetchFn = fetchFn || root.fetch.bind(root);
+    return getCatalog(rawUrl, fetchFn).then(function (cat) {
+      if (!cat.tracks.length) { var nf = userError('None of your songs showed up in the public royalty records. That usually means they were never registered, so money they\u2019ve earned may be waiting. We can register them for you.'); nf.notFound = true; nf.artist = cat.artist; nf.artistId = cat.id; throw nf; }
       return lookupIsrcs(fetchFn, cat.tracks.map(function (t) { return t.isrc; })).then(function (recs) {
         var rows = cat.tracks.map(function (t) { return classifyTrack(t, recs[t.isrc]); })
           .filter(function (r, idx) { return recs[cat.tracks[idx].isrc] !== undefined; });
@@ -168,18 +181,14 @@
         rows.sort(function (a, b) { return order[a.status] - order[b.status]; });
         var counts = { unmatched: 0, no_publisher: 0, ok: 0 };
         rows.forEach(function (r) { counts[r.status]++; });
-        return { artist: cat.artist, rows: rows, counts: counts, incomplete: cat.incomplete, capped: cat.tracks.length >= MAX_TRACKS };
+        return { artist: cat.artist, artistId: cat.id, rows: rows, counts: counts, incomplete: cat.incomplete, capped: cat.tracks.length >= MAX_TRACKS };
       });
-    }).catch(function (e) {
-      if (e.userFacing) throw e;
-      if (e.code === 429) throw userError('Lots of people are checking right now. Wait a minute and try again.');
-      throw userError('Something went wrong reaching the royalty database. Try again in a minute, or request a free manual check.');
-    });
+    }).catch(friendly);
   }
 
   function userError(msg) { var e = new Error(msg); e.userFacing = true; return e; }
 
-  var api = { parseMusicUrl: parseMusicUrl, classifyTrack: classifyTrack, runCheck: runCheck };
+  var api = { parseMusicUrl: parseMusicUrl, classifyTrack: classifyTrack, runCheck: runCheck, getCatalog: getCatalog };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CrownedChecker = api;
 })(typeof window !== 'undefined' ? window : globalThis);
