@@ -14,6 +14,6 @@ export async function onRequestGet({ request, env }) {
     return json(200, res, { 'cache-control': 'public, max-age=3600' });
   } catch (e) {
     console.error('spotify-artist failed:', e.message);
-    return json(e.code === 429 ? 429 : 502, { error: e.code === 429 ? 'rate_limited' : 'lookup_failed' });
+    return json(e.code === 429 ? 429 : 502, { error: e.code === 429 ? 'rate_limited' : 'lookup_failed', detail: String(e.message || '').replace(/[A-Za-z0-9]{32,}/g, '…').slice(0, 160) });
   }
 }

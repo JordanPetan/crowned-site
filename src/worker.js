@@ -10,6 +10,9 @@ export default {
     const p = url.pathname;
     const c = { request, env, ctx, params: {} };
     try {
+      if (p === '/api/health') return new Response(JSON.stringify({ ok: true, version: 3,
+        spotify_keys: !!(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET), admin_password: !!env.ADMIN_PASSWORD, signup_storage: !!env.SUBMISSIONS }),
+        { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
       if (p.startsWith('/api/credits/')) { c.params.path = p.slice('/api/credits/'.length).split('/').filter(Boolean); return await creditsProxy(c); }
       if (p === '/api/spotify-artist') return request.method === 'GET' ? await spotifyArtist(c) : new Response(null, { status: 405 });
       if (p === '/api/submit') return request.method === 'POST' ? await submit(c) : new Response(null, { status: 405 });
