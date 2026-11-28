@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert';
-import { lookupArtist, dayDate } from '../lib/spotify.js';
-import { onRequestGet } from '../functions/api/spotify-artist.js';
+import { lookupArtist, dayDate } from '../src/spotify.js';
+import { onRequestGet } from '../src/spotify-artist.js';
 const ID = '1dfeR4HaWDbWqFHLkxsg1d';
 const res = (status, body, headers = {}) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body), headers: { get: k => headers[k.toLowerCase()] } });
 function mock(log) { return async (url) => { log.push(url);

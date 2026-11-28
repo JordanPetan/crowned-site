@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert';
-import { onRequestPost as submit } from '../functions/api/submit.js';
-import { onRequest as admin } from '../functions/admin.js';
-import { onRequest as proxy } from '../functions/api/credits/[[path]].js';
+import { onRequestPost as submit } from '../src/submit.js';
+import { onRequest as admin } from '../src/admin.js';
+import { onRequest as proxy } from '../src/credits-proxy.js';
 
 function kv() { const m = new Map(); return { m,
   put: async (k, v) => m.set(k, v), get: async k => m.get(k) ?? null, delete: async k => m.delete(k),
@@ -57,4 +57,16 @@ test('credits proxy only forwards allowed paths', async () => {
     const no = await proxy({ request: new Request('https://site.test/api/credits/admin/secret'), params: { path: ['admin', 'secret'] } });
     assert.equal(no.status, 404); assert.equal(calls.length, 2);
   } finally { globalThis.fetch = orig; }
+});
+
+import worker from '../src/worker.js';
+test('worker routes api paths and falls back to static files', async () => {
+  const assets = { fetch: async req => new Response('asset:' + new URL(req.url).pathname) };
+  const env = { ASSETS: assets };
+  assert.equal(await (await worker.fetch(new Request('https://s.test/check.html'), env)).text(), 'asset:/check.html');
+  assert.equal((await worker.fetch(new Request('https://s.test/api/spotify-artist?id=bad'), env)).status, 400);
+  assert.equal((await worker.fetch(new Request('https://s.test/api/nope'), env)).status, 404);
+  assert.equal((await worker.fetch(new Request('https://s.test/admin'), env)).status, 401);
+  const r = await worker.fetch(new Request('https://s.test/api/submit', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' }, body: 'form-name=free-check&email=j@x.com' }), env);
+  assert.equal(r.status, 503); // no storage in this test env
 });

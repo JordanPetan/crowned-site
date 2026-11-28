@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const { search } = require('../search.js');
+const { search } = require('../public/search.js');
 const top = q => { const r = search(q); return [r.kind, r.results[0] && r.results[0].title]; };
 test('exact matches', () => {
   assert.deepEqual(top('pricing'), ['match', 'Pricing: $40 once, no cut']);

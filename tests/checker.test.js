@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const C = require('../checker.js');
+const C = require('../public/checker.js');
 
 // Shapes copied from live api.credits.fm responses (Nov 27, 2026).
 const matched = { match_status:'matched', recording_title:'Song A', iswc:'T-1',

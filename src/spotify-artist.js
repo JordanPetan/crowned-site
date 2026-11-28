@@ -1,5 +1,5 @@
 // GET /api/spotify-artist?id=SPOTIFY_ARTIST_ID -> { artist, tracks: [{ name, isrc, album_name, release_date }] }
-import { lookupArtist } from '../../lib/spotify.js';
+import { lookupArtist } from './spotify.js';
 
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json', ...extra } });

@@ -1,0 +1,24 @@
+// Crowned: Cloudflare Worker. Handles /api/* and /admin; everything else is served from ./public.
+import { onRequestGet as spotifyArtist } from './spotify-artist.js';
+import { onRequestPost as submit } from './submit.js';
+import { onRequest as admin } from './admin.js';
+import { onRequest as creditsProxy } from './credits-proxy.js';
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+    const c = { request, env, ctx, params: {} };
+    try {
+      if (p.startsWith('/api/credits/')) { c.params.path = p.slice('/api/credits/'.length).split('/').filter(Boolean); return await creditsProxy(c); }
+      if (p === '/api/spotify-artist') return request.method === 'GET' ? await spotifyArtist(c) : new Response(null, { status: 405 });
+      if (p === '/api/submit') return request.method === 'POST' ? await submit(c) : new Response(null, { status: 405 });
+      if (p === '/admin' || p === '/admin/') return await admin(c);
+      if (p.startsWith('/api/')) return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    } catch (e) {
+      console.error('worker error', p, e && e.message);
+      return new Response(JSON.stringify({ error: 'server_error' }), { status: 500, headers: { 'content-type': 'application/json' } });
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
