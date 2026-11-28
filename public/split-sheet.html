@@ -34,6 +34,14 @@ input:focus,textarea:focus,select:focus{outline:2px solid #F2C14E;outline-offset
   #printable th,#printable td{border:1px solid #999;padding:10px;text-align:left;font-size:14px;vertical-align:bottom}
   #printable td.sig{height:44px}
 }
+
+/* iOS Safari: date inputs ignore width and overflow their box */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:48px;line-height:1.2}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.7;filter:invert(1)}
+.grid2>*,.w>*,.writer>*,div[style*="grid-template-columns"]>*{min-width:0}
+
+[hidden]{display:none!important}
 </style>
 </head>
 <body>

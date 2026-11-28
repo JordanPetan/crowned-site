@@ -38,6 +38,14 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 .tick input{width:22px;height:22px;accent-color:#5FD38D}
 .card.is-done{opacity:.6}
 @media print{body{background:#fff;color:#000}.card,.song,.copy{background:#fff!important;border-color:#bbb!important}.muted,.dim,p,li{color:#222!important}.btn,.btn2,.cp,header,.noprint{display:none!important}a{color:#000}}
+
+/* iOS Safari: date inputs ignore width and overflow their box */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:48px;line-height:1.2}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.7;filter:invert(1)}
+.grid2>*,.w>*,.writer>*,div[style*="grid-template-columns"]>*{min-width:0}
+
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -243,6 +251,7 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
     var songs = [].map.call(songsEl.children, function (s) {
       return {
         title: $('.title', s).value.trim(), date: $('.date', s).value, isrc: $('.isrc', s).value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''),
+        unnamed: [].filter.call($('.writers', s).children, function (w) { return !$('.wname', w).value.trim() && $('.wpct', w).value !== '' && parseFloat($('.wpct', w).value) > 0; }).length,
         writers: [].map.call($('.writers', s).children, function (w) { return { name: $('.wname', w).value.trim(), pct: parseFloat($('.wpct', w).value) }; }).filter(function (w) { return w.name; })
       };
     });
@@ -256,6 +265,7 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
       var s = d.songs[i], n = 'Song ' + (i + 1);
       if (!s.title) return n + ' needs a title.';
       if (s.isrc && s.isrc.length !== 12) return n + ': an ISRC is 12 letters and numbers. Leave it blank if you’re not sure.';
+      if (s.unnamed) return n + ': add a name for each writer, or remove the empty row with \u00d7.';
       if (!s.writers.length) return n + ' needs at least one writer.';
       var sum = s.writers.reduce(function (a, w) { return a + (isNaN(w.pct) ? 0 : w.pct); }, 0);
       if (Math.abs(sum - 100) > 0.01) return n + ': the splits add up to ' + Math.round(sum * 100) / 100 + '%. They need to total 100%.';
