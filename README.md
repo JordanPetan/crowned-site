@@ -6,6 +6,7 @@ Landing page, instant royalty checker, and registration helper for Crowned. Host
 - `index.html`: landing page with the free-check signup form
 - `check.html` + `checker.js`: instant MLC check (credits.fm data, Spotify fallback for newer artists)
 - `register.html`: registration checklist builder
+- `how-it-works.html`: every step in detail, payout timeline, 2027 deadline, full FAQ
 - `next.html`: what to do after registering
 - `privacy.html`, `terms.html`, `thanks.html`
 - `search.js`: site search on every page
@@ -23,4 +24,4 @@ Landing page, instant royalty checker, and registration helper for Crowned. Host
 - Config: `wrangler.jsonc`
 
 ## Tests
-`node --test tests/checker.test.js tests/search.test.js tests/spotify-fn.test.mjs tests/functions.test.mjs`
+`node --test tests/checker.test.js tests/search.test.js tests/spotify-fn.test.mjs tests/functions.test.mjs tests/spotify-paged.test.mjs`

@@ -79,3 +79,61 @@ export async function lookupArtist(artistId, env, fetchFn = fetch) {
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
   return { artist: artist.name, tracks: out };
 }
+
+// ---- Paged lookups for big catalogs ----
+// Each call stays inside one visit's outside-request limit. The browser calls these
+// in a loop (albums -> album tracks -> ISRCs), so a big catalog is split across visits.
+export const MAX_IDS = 40; // ISRC lookups per call (one request each, plus the token)
+const rest = p => p ? p.replace('https://api.spotify.com/v1', '') : null;
+
+// Up to 3 pages (30 releases) per call, starting at `offset`.
+export async function listAlbums(artistId, env, offset = 0, fetchFn = fetch) {
+  const budget = { left: MAX_SUBREQUESTS - 1 };
+  const token = await getToken(fetchFn, env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET);
+  const artist = offset === 0 ? await api(fetchFn, token, `/artists/${artistId}`, false, budget) : { name: null };
+  if (!artist) return null;
+  const albums = [];
+  let path = `/artists/${artistId}/albums?include_groups=album,single&limit=${PAGE}&offset=${offset}`;
+  let next = null;
+  for (let i = 0; path && i < MAX_ALBUM_PAGES; i++) {
+    const page = await api(fetchFn, token, path, false, budget);
+    if (!page) { path = null; break; }
+    for (const al of page.items || []) albums.push({ id: al.id, name: al.name, release_date: dayDate(al.release_date, al.release_date_precision) });
+    path = rest(page.next);
+  }
+  if (path) { const m = /[?&]offset=(\d+)/.exec(path); next = m ? Number(m[1]) : null; }
+  return { artist: artist.name, albums, next };
+}
+
+// Track ids and names for up to 10 releases.
+export async function albumTracks(albumIds, env, fetchFn = fetch) {
+  const budget = { left: MAX_SUBREQUESTS - 1 };
+  const token = await getToken(fetchFn, env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET);
+  const tracks = [];
+  for (const al of albumIds.slice(0, 10)) {
+    let tpath = `/albums/${al}/tracks?limit=${PAGE}`;
+    for (let j = 0; tpath && j < 5 && budget.left > 0; j++) {
+      const t = await api(fetchFn, token, tpath, false, budget);
+      for (const tr of (t && t.items) || []) tracks.push({ album: al, id: tr.id, name: tr.name });
+      tpath = rest(t && t.next);
+    }
+  }
+  return { tracks };
+}
+
+// ISRC codes for up to MAX_IDS tracks.
+export async function trackIsrcs(trackIds, env, fetchFn = fetch) {
+  const budget = { left: MAX_SUBREQUESTS - 1 };
+  const token = await getToken(fetchFn, env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET);
+  const ids = trackIds.slice(0, MAX_IDS); const out = []; let i = 0;
+  async function worker() {
+    while (i < ids.length) {
+      const id = ids[i++];
+      const full = await api(fetchFn, token, `/tracks/${id}`, false, budget);
+      const isrc = full && full.external_ids && full.external_ids.isrc;
+      out.push({ id, isrc: isrc ? isrc.toUpperCase() : null });
+    }
+  }
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  return { tracks: out };
+}

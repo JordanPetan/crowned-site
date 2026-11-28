@@ -139,6 +139,47 @@
     });
   }
 
+  // Spotify lookups in small batches, so each request stays under the server's per-visit limit.
+  // releases (30 per call) -> track lists (10 releases per call) -> ISRC codes (40 tracks per call).
+  function spotifyCatalog(fetchFn, id) {
+    var artist = null, albums = [], refs = [], out = [], seen = {}, incomplete = false;
+    function albumPage(offset, n) {
+      return getJson(fetchFn, SPOTIFY_FN + '?mode=albums&id=' + id + '&offset=' + offset).then(function (d) {
+        if (!d) return;
+        if (d.artist) artist = d.artist;
+        albums = albums.concat(d.albums || []);
+        if (d.next != null && n + 1 < 4) return albumPage(d.next, n + 1);
+        if (d.next != null) incomplete = true;
+      });
+    }
+    function trackPage(i) {
+      if (i >= albums.length) return Promise.resolve();
+      if (refs.length >= MAX_TRACKS * 2) { incomplete = true; return Promise.resolve(); }
+      var batch = albums.slice(i, i + 10);
+      return getJson(fetchFn, SPOTIFY_FN + '?mode=tracks&albums=' + batch.map(function (a) { return a.id; }).join(',')).then(function (d) {
+        var byId = {}; batch.forEach(function (a) { byId[a.id] = a; });
+        ((d && d.tracks) || []).forEach(function (t) { var a = byId[t.album] || {}; refs.push({ id: t.id, name: t.name, album_name: a.name || null, release_date: a.release_date || null }); });
+        return trackPage(i + 10);
+      });
+    }
+    function isrcPage(i) {
+      if (i >= refs.length) return Promise.resolve();
+      if (out.length >= MAX_TRACKS) { incomplete = true; return Promise.resolve(); }
+      var batch = refs.slice(i, i + 40);
+      return getJson(fetchFn, SPOTIFY_FN + '?mode=isrc&ids=' + batch.map(function (r) { return r.id; }).join(',')).then(function (d) {
+        var codes = {}; ((d && d.tracks) || []).forEach(function (t) { codes[t.id] = t.isrc; });
+        batch.forEach(function (r) {
+          var isrc = codes[r.id];
+          if (!isrc || seen[isrc] || out.length >= MAX_TRACKS) return;
+          seen[isrc] = 1; out.push({ name: r.name, isrc: isrc, album_name: r.album_name, release_date: r.release_date });
+        });
+        return isrcPage(i + 40);
+      });
+    }
+    return albumPage(0, 0).then(function () { return trackPage(0); }).then(function () { return isrcPage(0); })
+      .then(function () { return { artist: artist, tracks: out, incomplete: incomplete }; });
+  }
+
   // Resolve a link to { id, artist, tracks, incomplete }. Shared by the checker and the registration page.
   function getCatalog(rawUrl, fetchFn) {
     fetchFn = fetchFn || root.fetch.bind(root);
@@ -161,9 +202,9 @@
         cat.id = id;
         if (cat.tracks.length || !SPOTIFY_FN) return cat;
         // Not in the public index (common for newer artists): ask Spotify directly.
-        return getJson(fetchFn, SPOTIFY_FN + '?id=' + id).then(function (d) {
-          if (!d || !d.tracks) return cat;
-          return { id: id, artist: d.artist || cat.artist, tracks: d.tracks.slice(0, MAX_TRACKS), incomplete: false, viaSpotify: true };
+        return spotifyCatalog(fetchFn, id).then(function (d) {
+          if (!d || !d.tracks.length) return cat;
+          return { id: id, artist: d.artist || cat.artist, tracks: d.tracks, incomplete: d.incomplete, viaSpotify: true };
         }, function (e) { if (e.code === 429) throw e; return cat; });
       });
     }).catch(friendly);
