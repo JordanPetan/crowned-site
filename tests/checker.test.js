@@ -63,7 +63,7 @@ test('falls back to single lookups if batch fails (e.g. CORS)', async () => {
 test('friendly errors', async () => {
   await assert.rejects(C.runCheck('nope', mockFetch([])), /Spotify or Apple Music/);
   await assert.rejects(C.runCheck('https://open.spotify.com/track/'+ID, mockFetch([])), /artist page link/);
-  await assert.rejects(C.runCheck('https://open.spotify.com/artist/'+ID, mockFetch([[/artist/,()=>({status:200,body:page(0,[],false)})]])), /couldn.t find songs/);
+  await assert.rejects(C.runCheck('https://open.spotify.com/artist/'+ID, mockFetch([[/artist/,()=>({status:200,body:page(0,[],false)})]])), /never registered/);
   await assert.rejects(C.runCheck('https://open.spotify.com/artist/'+ID, mockFetch([[/artist/,()=>({status:429,body:{}})]])), /Wait a minute/);
   await assert.rejects(C.runCheck('https://open.spotify.com/artist/'+ID, mockFetch([[/artist/,()=>({status:500,body:{}})]])), /Something went wrong/);
 });
