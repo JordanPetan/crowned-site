@@ -44,10 +44,6 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 <a href="/check.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Instant check</a>
 </header>
 
-<!-- Hidden copy of the form so Netlify detects its fields at deploy time -->
-<form name="registration" data-netlify="true" netlify-honeypot="bot-field" hidden>
-<input name="legal_name"><input name="artist_name"><input name="email"><input name="pro"><input name="mlc"><input name="soundexchange"><input name="distributor"><textarea name="songs"></textarea><input name="bot-field">
-</form>
 
 <main class="wrap" style="padding-bottom:96px">
 <div id="intake">
@@ -247,7 +243,7 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
     var btn = document.getElementById('submitBtn'); btn.disabled = true; btn.textContent = 'Building your checklist…';
     var body = new URLSearchParams({ 'form-name': 'registration', legal_name: d.legal_name, artist_name: d.artist_name, email: d.email,
       pro: d.pro, mlc: d.mlc, soundexchange: d.soundexchange, distributor: d.distributor, songs: songsText(d) });
-    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+    fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' }, body: body.toString() })
       .catch(function () {}) // show the checklist either way
       .then(function () { showPlan(d); });
   });
@@ -278,7 +274,7 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
     else if (d.pro === 'ascap_writer') lines.push('[ ] Add a publisher account at ASCAP: https://www.ascap.com/join');
     if (d.mlc !== 'yes') lines.push('[ ] Join The MLC as a self-administered songwriter and register your songs: https://www.themlc.com/membership');
     if (d.soundexchange !== 'yes') lines.push('[ ] Register with SoundExchange as a Performer: https://register.soundexchange.com/welcome');
-    lines.push('', 'Your songs:', songsText(d), '', 'Enter your Social Security number and bank details only on those official sites. Never send them to anyone by email.', '', 'Want help? Reply to jordanpetan05@gmail.com and we\u2019ll do it with you. https://crowned-royalties.netlify.app');
+    lines.push('', 'Your songs:', songsText(d), '', 'Enter your Social Security number and bank details only on those official sites. Never send them to anyone by email.', '', 'Want help? Reply to jordanpetan05@gmail.com and we\u2019ll do it with you. ' + location.origin);
     return lines.join('\n');
   }
 

@@ -207,7 +207,7 @@ details[open] summary::after{content:' \2039'}
   var lines = shared.map(function (s) { return '• ' + s.title + (s.isrc ? ' (ISRC ' + s.isrc + ')' : '') + ': ' + s.writers.map(function (w) { return w.name + ' ' + w.pct + '%'; }).join(', '); });
   var msg = 'Hey! I just registered our song' + (shared.length === 1 ? '' : 's') + ' so we both get paid:\n' +
     (lines.length ? lines.join('\n') : '• [song title]: [your name] [your %], [my name] [my %]') +
-    '\n\nCan you register your share with the same splits in your ASCAP or BMI account and at The MLC? If they don’t match, payments can get held up. This free checklist makes it easy: https://crowned-royalties.netlify.app/register.html' + (me ? '\n\n- ' + me : '');
+    '\n\nCan you register your share with the same splits in your ASCAP or BMI account and at The MLC? If they don’t match, payments can get held up. This free checklist makes it easy: ' + location.origin + '/register.html' + (me ? '\n\n- ' + me : '');
   $('#coMsg').textContent = msg;
   function copy(v, btn, label) {
     function ok() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1500); }
@@ -224,9 +224,9 @@ details[open] summary::after{content:' \2039'}
   $('#calBtn').addEventListener('click', function () {
     var d = new Date(); d.setMonth(d.getMonth() + 3); d.setHours(18, 0, 0, 0);
     function f(x) { return x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
-    var end = new Date(d.getTime() + 30 * 60000), url = 'https://crowned-royalties.netlify.app/check.html#history';
+    var end = new Date(d.getTime() + 30 * 60000), url = location.origin + '/check.html#history';
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Crowned//Reminder//EN', 'BEGIN:VEVENT',
-      'UID:' + Date.now() + '@crowned-royalties.netlify.app', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(d), 'DTEND:' + f(end),
+      'UID:' + Date.now() + '@' + location.hostname, 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(d), 'DTEND:' + f(end),
       'SUMMARY:Check your royalties on Crowned', 'DESCRIPTION:See which of your songs are now registered and matched: ' + url, 'URL:' + url,
       'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Check your royalties on Crowned', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a');

@@ -8,7 +8,7 @@
   var ALBUM_PAGE = 10;      // API max per page
   var MAX_PAGES = 10;
   var GET_CONCURRENCY = 3;
-  var SPOTIFY_FN = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol)) ? '/.netlify/functions/spotify-artist' : null;
+  var SPOTIFY_FN = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol)) ? '/api/spotify-artist' : null;
 
   // Returns { platform, kind, id } or null.
   function parseMusicUrl(raw) {

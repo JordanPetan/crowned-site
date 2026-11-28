@@ -1,0 +1,60 @@
+import test from 'node:test'; import assert from 'node:assert';
+import { onRequestPost as submit } from '../functions/api/submit.js';
+import { onRequest as admin } from '../functions/admin.js';
+import { onRequest as proxy } from '../functions/api/credits/[[path]].js';
+
+function kv() { const m = new Map(); return { m,
+  put: async (k, v) => m.set(k, v), get: async k => m.get(k) ?? null, delete: async k => m.delete(k),
+  list: async () => ({ keys: [...m.keys()].map(name => ({ name })), list_complete: true }) }; }
+const form = (o, accept) => new Request('https://site.test/api/submit', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', ...(accept ? { accept } : {}) }, body: new URLSearchParams(o).toString() });
+
+test('free-check form saves and redirects to thanks', async () => {
+  const store = kv();
+  const r = await submit({ request: form({ 'form-name': 'free-check', artist: 'Janey', email: 'j@x.com', music_link: 'https://open.spotify.com/artist/x', extra: 'ignored' }), env: { SUBMISSIONS: store } });
+  assert.equal(r.status, 303); assert.equal(r.headers.get('location'), 'https://site.test/thanks.html');
+  const saved = JSON.parse([...store.m.values()][0]);
+  assert.equal(saved.artist, 'Janey'); assert.equal(saved.extra, undefined);
+});
+test('registration via JS gets JSON; honeypot and bad email handled', async () => {
+  const store = kv();
+  const ok = await submit({ request: form({ 'form-name': 'registration', legal_name: 'Jane', artist_name: 'Janey', email: 'j@x.com', songs: '1. Song' }, 'application/json'), env: { SUBMISSIONS: store } });
+  assert.deepEqual(await ok.json(), { ok: true });
+  const bot = await submit({ request: form({ 'form-name': 'free-check', email: 'b@x.com', 'bot-field': 'spam' }, 'application/json'), env: { SUBMISSIONS: store } });
+  assert.deepEqual(await bot.json(), { ok: true });
+  const bad = await submit({ request: form({ 'form-name': 'free-check', email: 'nope' }, 'application/json'), env: { SUBMISSIONS: store } });
+  assert.equal(bad.status, 400);
+  const unknown = await submit({ request: form({ 'form-name': 'other', email: 'j@x.com' }, 'application/json'), env: { SUBMISSIONS: store } });
+  assert.equal(unknown.status, 400);
+  assert.equal(store.m.size, 1);
+});
+test('missing storage reports failure instead of losing signups silently', async () => {
+  const r = await submit({ request: form({ 'form-name': 'free-check', email: 'j@x.com' }, 'application/json'), env: {} });
+  assert.equal(r.status, 503);
+});
+test('admin requires the password, lists, exports, deletes', async () => {
+  const store = kv(); const env = { SUBMISSIONS: store, ADMIN_PASSWORD: 'pw' };
+  await submit({ request: form({ 'form-name': 'free-check', artist: 'Janey <b>', email: 'j@x.com' }), env });
+  assert.equal((await admin({ request: new Request('https://site.test/admin'), env })).status, 401);
+  assert.equal((await admin({ request: new Request('https://site.test/admin', { headers: { authorization: 'Basic ' + btoa('me:wrong') } }), env })).status, 401);
+  const auth = { authorization: 'Basic ' + btoa('me:pw') };
+  const page = await (await admin({ request: new Request('https://site.test/admin', { headers: auth }), env })).text();
+  assert.match(page, /Janey &lt;b&gt;/); assert.match(page, /1 total/);
+  const csv = await (await admin({ request: new Request('https://site.test/admin?format=csv', { headers: auth }), env })).text();
+  assert.match(csv, /"Janey <b>"/);
+  const key = [...store.m.keys()][0];
+  const del = await admin({ request: new Request('https://site.test/admin', { method: 'POST', headers: { ...auth, 'content-type': 'application/x-www-form-urlencoded' }, body: 'delete=' + encodeURIComponent(key) }), env });
+  assert.equal(del.status, 303); assert.equal(store.m.size, 0);
+  assert.equal((await admin({ request: new Request('https://site.test/admin'), env: { SUBMISSIONS: store } })).status, 401); // no password set = locked
+});
+test('credits proxy only forwards allowed paths', async () => {
+  const calls = []; const orig = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push([url, init.method]); return new Response('{"ok":1}', { status: 200, headers: { 'content-type': 'application/json' } }); };
+  try {
+    const r = await proxy({ request: new Request('https://site.test/api/credits/artist/1dfeR4HaWDbWqFHLkxsg1d?limit=10&offset=0'), params: { path: ['artist', '1dfeR4HaWDbWqFHLkxsg1d'] } });
+    assert.equal(r.status, 200); assert.equal(calls[0][0], 'https://api.credits.fm/v1/artist/1dfeR4HaWDbWqFHLkxsg1d?limit=10&offset=0');
+    const b = await proxy({ request: new Request('https://site.test/api/credits/batch', { method: 'POST', body: '{"isrcs":[]}' }), params: { path: ['batch'] } });
+    assert.equal(b.status, 200); assert.equal(calls[1][1], 'POST');
+    const no = await proxy({ request: new Request('https://site.test/api/credits/admin/secret'), params: { path: ['admin', 'secret'] } });
+    assert.equal(no.status, 404); assert.equal(calls.length, 2);
+  } finally { globalThis.fetch = orig; }
+});

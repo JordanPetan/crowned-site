@@ -1,14 +1,25 @@
 # Crowned
 
-Landing page and instant royalty checker for Crowned (crowned-royalties.netlify.app).
+Landing page, instant royalty checker, and registration helper for Crowned. Hosted on Cloudflare Pages; every push to `main` deploys.
 
-- `index.html`: landing page with the free-check signup form (Netlify Forms)
-- `check.html` + `checker.js`: instant MLC check using the free credits.fm API
-- `thanks.html`: page shown after signup
-- `tests/`: run `node --test tests/checker.test.js tests/spotify-fn.test.mjs tests/search.test.js` to test the checker logic
+## Pages
+- `index.html`: landing page with the free-check signup form
+- `check.html` + `checker.js`: instant MLC check (credits.fm data, Spotify fallback for newer artists)
+- `register.html`: registration checklist builder
+- `next.html`: what to do after registering
+- `privacy.html`, `terms.html`, `thanks.html`
+- `search.js`: site search on every page
 
-Pushing to `main` deploys the site on Netlify.
+## Cloudflare Functions (`functions/`)
+- `api/credits/[[path]].js`: proxy to the credits.fm API
+- `api/spotify-artist.js`: artist tracks + ISRCs from Spotify (logic in `lib/spotify.js`)
+- `api/submit.js`: saves form signups to KV
+- `admin.js`: private signups page at `/admin` (password protected), with CSV download
 
-## Spotify lookup (for newer artists)
+## Cloudflare settings
+- KV namespace binding: `SUBMISSIONS`
+- Environment variables (secrets): `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `ADMIN_PASSWORD`
+- Build: no build command, output directory `/`
 
-`netlify/functions/spotify-artist.mjs` pulls an artist's tracks and ISRCs from the Spotify Web API when the artist isn't in the credits.fm index. It needs two Netlify environment variables: `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` (from a free app at developer.spotify.com). Without them, the checker falls back to the registration checklist.
+## Tests
+`node --test tests/checker.test.js tests/search.test.js tests/spotify-fn.test.mjs tests/functions.test.mjs`
