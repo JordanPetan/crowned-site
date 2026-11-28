@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split sheet | Crowned</title>
+<meta name="description" content="A free split sheet: agree on who wrote what, send it to your co-writers, and save a signed copy.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
+a{color:#F2C14E}.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.muted{color:#B9BAB3}.dim{color:#9A9B94}
+.card{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:22px;margin-top:20px}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px}
+input,textarea,select{font:inherit;font-size:16px;color:#EDEDE8;background:#101113;border:1px solid #3A3B3F;border-radius:10px;padding:12px 14px;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
+.w{display:grid;grid-template-columns:1fr 130px 80px 36px;gap:8px;align-items:end;margin-top:8px}
+@media(max-width:560px){.w{grid-template-columns:1fr 96px 36px}.w .role{grid-column:1/-1;order:3}}
+.x{background:none;border:0;color:#9A9B94;font-size:22px;cursor:pointer;padding:8px}
+.btn{font:inherit;font-size:16px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn2{font:inherit;font-size:15px;font-weight:600;color:#EDEDE8;background:transparent;border:1px solid #3A3B3F;border-radius:999px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.total{font-size:14px;margin-top:10px}.total.good{color:#5FD38D}.total.bad{color:#FFB08A}
+.msg{background:#101113;border:1px solid #2A2B2E;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:14px;line-height:1.6;color:#C9CAC3}
+#printable{display:none}
+@media print{
+  body{background:#fff;color:#000;font-family:Georgia,serif}
+  header,main,.noprint{display:none!important}
+  #printable{display:block;padding:24px;max-width:700px;margin:0 auto}
+  #printable h1{font-size:26px;margin:0 0 4px}#printable table{width:100%;border-collapse:collapse;margin-top:16px}
+  #printable th,#printable td{border:1px solid #999;padding:10px;text-align:left;font-size:14px;vertical-align:bottom}
+  #printable td.sig{height:44px}
+}
+</style>
+</head>
+<body>
+<header class="wrap" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="/register.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Register songs</a></nav>
+</header>
+
+<main class="wrap" style="padding-bottom:96px">
+<p class="dim" style="font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E;margin:32px 0 12px">Free split sheet</p>
+<h1 class="display" style="font-size:clamp(32px,6vw,50px);line-height:1.05;letter-spacing:-1.5px;margin:0">Agree on splits once, in writing.</h1>
+<p class="muted" style="font-size:17px;line-height:1.6">Fill this in, send it to your co-writers to confirm, and save a signed copy. Settling it now is the easiest way to keep money from getting stuck later.</p>
+
+<div class="card">
+<label for="title" style="margin-top:0">Song title</label><input id="title" placeholder="e.g. Midnight Drive">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 16px">
+<div><label for="date">Date written</label><input id="date" type="date"></div>
+<div><label for="isrc">ISRC (optional)</label><input id="isrc" autocapitalize="characters" placeholder="If it's released"></div>
+</div>
+<label style="margin-bottom:0">Writers</label>
+<div id="writers"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn2" id="addW">+ Add writer</button><button type="button" class="btn2" id="even">Split evenly</button></div>
+<p class="total" id="total" aria-live="polite"></p>
+<details style="margin-top:8px"><summary style="cursor:pointer;color:#F2C14E;font-size:14px;font-weight:600">How do we decide the numbers?</summary>
+<p class="muted" style="font-size:14px;line-height:1.65">There's no formula. It's whatever you agree on. Most co-writers split evenly between everyone who wrote. Some split by contribution, often thinking of a song as half music and half lyrics. Producers usually get a share if they made the beat or helped write the melody. Only the song itself counts here (melody and lyrics), not the recording.</p></details>
+<label for="notes">Notes (optional)</label><textarea id="notes" rows="2" placeholder="e.g. Producer: beat and melody. Sample cleared separately."></textarea>
+</div>
+
+<div class="card">
+<h2 class="display" style="font-size:22px;margin:0 0 6px">Send it to your co-writers</h2>
+<p class="muted" style="margin:0 0 12px;font-size:15px;line-height:1.55">Ask each person to reply "agreed." A confirmed text is a good record. A signed sheet is even better.</p>
+<div class="msg" id="msg"></div>
+<div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<button type="button" class="btn" id="send">Send to co-writers</button>
+<button type="button" class="btn2" id="copy">Copy message</button>
+<button type="button" class="btn2" id="print">Print or save as PDF to sign</button>
+</div>
+</div>
+
+<p class="dim" style="font-size:13px;margin-top:28px">This is a simple record of what you agreed, not legal advice. For big deals or disagreements, talk to a music lawyer. Nothing you type here is sent to Crowned. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></p>
+</main>
+
+<div id="printable"></div>
+
+<script>
+(function () {
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var wEl = $('#writers'), auto = true;
+  var ROLES = ['Music and lyrics', 'Lyrics', 'Music', 'Producer', 'Other'];
+  function row(w) {
+    w = w || {};
+    var d = document.createElement('div'); d.className = 'w';
+    d.innerHTML = '<input class="n" placeholder="Writer name" aria-label="Writer name"><select class="role" aria-label="Role">' + ROLES.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</select><input class="p" type="number" min="0" max="100" step="0.01" placeholder="%" aria-label="Percent"><button type="button" class="x rm" aria-label="Remove writer">×</button>';
+    d.querySelector('.n').value = w.name || ''; d.querySelector('.p').value = w.pct == null ? '' : w.pct; if (w.role) d.querySelector('.role').value = w.role;
+    return d;
+  }
+  function rows() { return [].slice.call(wEl.children); }
+  function even() {
+    var r = rows(), n = r.length, base = Math.floor(10000 / n) / 100, used = 0;
+    r.forEach(function (x, i) { var v = i === n - 1 ? Math.round((100 - used) * 100) / 100 : base; used += v; x.querySelector('.p').value = v; });
+  }
+  function data() {
+    return { title: $('#title').value.trim(), date: $('#date').value, isrc: $('#isrc').value.trim().toUpperCase(), notes: $('#notes').value.trim(),
+      writers: rows().map(function (x) { return { name: x.querySelector('.n').value.trim(), role: x.querySelector('.role').value, pct: parseFloat(x.querySelector('.p').value) || 0 }; }).filter(function (w) { return w.name; }) };
+  }
+  function message(d) {
+    return 'Split sheet for "' + (d.title || '[song title]') + '"' + (d.date ? ' (written ' + d.date + ')' : '') + (d.isrc ? ', ISRC ' + d.isrc : '') + ':\n' +
+      (d.writers.length ? d.writers.map(function (w) { return '• ' + w.name + ': ' + w.pct + '% (' + w.role.toLowerCase() + ')'; }).join('\n') : '• [name]: [%]') +
+      (d.notes ? '\nNotes: ' + d.notes : '') + '\n\nCan you reply "agreed" if this matches what we decided? Then we can all register the song with the same splits so nobody’s money gets held up.';
+  }
+  function update() {
+    var d = data(), sum = Math.round(rows().reduce(function (a, x) { return a + (parseFloat(x.querySelector('.p').value) || 0); }, 0) * 100) / 100;
+    var t = $('#total'); t.className = 'total ' + (sum === 100 ? 'good' : 'bad');
+    t.textContent = sum === 100 ? 'Adds up to 100%.' + (auto && rows().length > 1 ? ' Split evenly. Change it if you agreed on something else.' : '') : 'Adds up to ' + sum + '%. It needs to total 100%.';
+    $('#msg').textContent = message(d);
+    $('#printable').innerHTML = '<h1>Split sheet</h1><p>Song: <b>' + esc(d.title || '') + '</b>' + (d.isrc ? ' &nbsp; ISRC: ' + esc(d.isrc) : '') + '<br>Date written: ' + esc(d.date || '____________') + '</p>' +
+      '<table><tr><th>Writer</th><th>Role</th><th>Share</th><th>Signature</th><th>Date</th></tr>' +
+      d.writers.map(function (w) { return '<tr><td>' + esc(w.name) + '</td><td>' + esc(w.role) + '</td><td>' + w.pct + '%</td><td class="sig"></td><td class="sig"></td></tr>'; }).join('') + '</table>' +
+      (d.notes ? '<p>Notes: ' + esc(d.notes) + '</p>' : '') + '<p style="font-size:12px;margin-top:24px">Shares refer to the musical composition (melody and lyrics). Made with Crowned.</p>';
+  }
+  wEl.addEventListener('input', function (e) { if (e.target.classList.contains('p')) auto = false; update(); });
+  wEl.addEventListener('change', update);
+  wEl.addEventListener('click', function (e) { if (e.target.classList.contains('rm') && rows().length > 1) { e.target.parentNode.remove(); if (auto) even(); update(); } });
+  ['#title', '#date', '#isrc', '#notes'].forEach(function (s) { $(s).addEventListener('input', update); });
+  $('#addW').addEventListener('click', function () { wEl.appendChild(row()); if (auto) even(); update(); wEl.lastElementChild.querySelector('.n').focus(); });
+  $('#even').addEventListener('click', function () { auto = true; even(); update(); });
+  function copy(v, b, label) {
+    function ok() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = label; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function () {});
+    else { var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} t.remove(); }
+  }
+  $('#copy').addEventListener('click', function () { copy(message(data()), this, 'Copy message'); });
+  $('#send').addEventListener('click', function () { var m = message(data()); if (navigator.share) { navigator.share({ text: m }).catch(function () {}); return; } location.href = 'sms:?&body=' + encodeURIComponent(m); });
+  $('#print').addEventListener('click', function () { update(); window.print(); });
+
+  // Prefill from the registration page: ?title=&isrc=&writers=[{name,pct}]
+  var q = new URLSearchParams(location.search), pre = [];
+  try { pre = JSON.parse(q.get('writers') || '[]'); } catch (x) {}
+  $('#title').value = q.get('title') || ''; $('#isrc').value = q.get('isrc') || '';
+  $('#date').value = new Date().toISOString().slice(0, 10);
+  if (pre.length) { pre.forEach(function (w) { wEl.appendChild(row(w)); }); var s = pre.reduce(function (a, w) { return a + (w.pct || 0); }, 0); auto = Math.abs(s - 100) < 0.01 && pre.every(function (w) { return Math.abs(w.pct - pre[0].pct) < 0.02; }); }
+  else { wEl.appendChild(row()); wEl.appendChild(row()); even(); }
+  update();
+})();
+</script>
+<script src="/search.js"></script>
+</body>
+</html>

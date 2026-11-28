@@ -28,6 +28,8 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 @media(max-width:600px){.grid2{grid-template-columns:1fr}}
 .err{color:#FFB08A;font-size:14px;margin-top:8px}
+.splitHelp{margin:6px 0 4px}.splitHelp summary{cursor:pointer;color:#F2C14E;font-size:13px;font-weight:600}
+.splitTotal.bad{color:#FFB08A}.splitTotal.good{color:#5FD38D}
 .copy{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#101113;border:1px solid #2A2B2E;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}
 .copy span{overflow-wrap:anywhere}
 .step{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E}
@@ -106,8 +108,13 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
 <label>ISRC (optional)</label><input class="isrc" placeholder="e.g. QZABC2412345" autocapitalize="characters">
 <div class="hint">A 12-character code for the recording. Find it in your distributor's dashboard under each release.</div>
 <label style="margin-bottom:0">Writers and splits</label>
+<details class="splitHelp"><summary>What are splits?</summary><div class="hint" style="line-height:1.6">Each writer's share of the song itself (melody and lyrics), not the recording. You decide it together. There's no formula.<br>
+• <b>Wrote it alone?</b> You get 100%.<br>• <b>Co-wrote it?</b> Most people split evenly between everyone who wrote. We do that for you automatically.<br>
+• <b>Agreed on something different?</b> Just type the numbers you agreed on.<br>• <b>Producers</b> usually get a share if they made the beat or helped write the melody, not if they only recorded or mixed.<br>
+Tip: confirm splits with your co-writers in writing, with a quick split sheet.</div></details>
 <div class="writers"></div>
-<button type="button" class="btn2 addWriter" style="margin-top:10px;font-size:14px;padding:8px 14px">+ Add co-writer</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2 addWriter" style="font-size:14px;padding:8px 14px">+ Add co-writer</button><button type="button" class="btn2 evenSplit" style="font-size:14px;padding:8px 14px" hidden>Split evenly</button><a class="btn2 sheetLink" href="/split-sheet.html" style="font-size:14px;padding:8px 14px" hidden>Make a split sheet</a></div>
+<p class="hint splitTotal" aria-live="polite" style="margin-top:8px"></p>
 </div>
 </template>
 
@@ -134,7 +141,8 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
     $('.title', s).value = data.title || ''; $('.date', s).value = data.date || ''; $('.isrc', s).value = data.isrc || '';
     var ws = data.writers && data.writers.length ? data.writers : [{ name: $('#legal_name').value, pct: 100 }];
     ws.forEach(function (w, i) { var row = writerRow(w.name, w.pct); if (i === 0 && data.writers) $('.wname', row).dataset.touched = '1'; $('.writers', s).appendChild(row); });
-    songsEl.appendChild(s); renumber();
+    s.dataset.auto = data.writers && data.writers.length > 1 ? '0' : '1';
+    songsEl.appendChild(s); renumber(); refreshSplits(s);
   }
   function setSongs(list) {
     songsEl.innerHTML = '';
@@ -144,10 +152,35 @@ input:focus,select:focus{outline:2px solid #F2C14E;outline-offset:1px}
   function onlyBlank() {
     return songsEl.children.length === 1 && !$('.title', songsEl.children[0]).value.trim();
   }
+  // ---- Splits: even by default, totals shown live ----
+  function evenSplit(song) {
+    var rows = [].slice.call($('.writers', song).children), n = rows.length, base = Math.floor(10000 / n) / 100, used = 0;
+    rows.forEach(function (r, i) { var v = i === n - 1 ? Math.round((100 - used) * 100) / 100 : base; used += v; $('.wpct', r).value = v; });
+  }
+  function refreshSplits(song) {
+    var rows = [].slice.call($('.writers', song).children), sum = 0;
+    rows.forEach(function (r) { var v = parseFloat($('.wpct', r).value); if (!isNaN(v)) sum += v; });
+    sum = Math.round(sum * 100) / 100;
+    var t = $('.splitTotal', song), multi = rows.length > 1;
+    $('.evenSplit', song).hidden = !multi || song.dataset.auto === '1';
+    t.className = 'hint splitTotal ' + (sum === 100 ? 'good' : 'bad');
+    t.textContent = multi ? (sum === 100 ? 'Splits add up to 100%. ' + (song.dataset.auto === '1' ? 'Split evenly. Change the numbers if you agreed on something else.' : '') : 'Splits add up to ' + sum + '%. They need to total 100%.') : (sum === 100 ? '' : 'Your share should be 100% if you wrote it alone.');
+    var link = $('.sheetLink', song); link.hidden = !multi;
+    if (multi) {
+      var w = rows.map(function (r) { return { name: $('.wname', r).value.trim(), pct: parseFloat($('.wpct', r).value) || 0 }; });
+      link.href = '/split-sheet.html?title=' + encodeURIComponent($('.title', song).value.trim()) + '&isrc=' + encodeURIComponent($('.isrc', song).value.trim()) + '&writers=' + encodeURIComponent(JSON.stringify(w));
+    }
+  }
+  songsEl.addEventListener('input', function (e) {
+    var s = e.target.closest('.song'); if (!s) return;
+    if (e.target.classList.contains('wpct')) s.dataset.auto = '0';
+    refreshSplits(s);
+  });
   songsEl.addEventListener('click', function (e) {
     var s = e.target.closest('.song');
-    if (e.target.classList.contains('addWriter')) $('.writers', s).appendChild(writerRow('', ''));
-    if (e.target.classList.contains('rmWriter') && $('.writers', s).children.length > 1) e.target.parentNode.remove();
+    if (e.target.classList.contains('addWriter')) { $('.writers', s).appendChild(writerRow('', '')); if (s.dataset.auto !== '0') { s.dataset.auto = '1'; evenSplit(s); } refreshSplits(s); $('.writers .writer:last-child .wname', s).focus(); }
+    if (e.target.classList.contains('rmWriter') && $('.writers', s).children.length > 1) { e.target.parentNode.remove(); if (s.dataset.auto !== '0') evenSplit(s); refreshSplits(s); }
+    if (e.target.classList.contains('evenSplit')) { s.dataset.auto = '1'; evenSplit(s); refreshSplits(s); }
     if (e.target.classList.contains('rmSong')) { s.remove(); renumber(); }
   });
   document.getElementById('addSong').addEventListener('click', function () { addSong(); });
