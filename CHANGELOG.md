@@ -1,0 +1,46 @@
+# Crowned changelog
+
+Every change to Crowned, newest first. The same log, easier to read, is at
+https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
+
+Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
+
+## 2026-11-29
+- Project: started this changelog (here and in the Crowned changelog doc).
+- Design: back to the original dark + gold look (Space Grotesk/Inter). Shorter copy; sections blend with soft gradients; content eases in on scroll (off with reduced motion); phone header on one line.
+- Design: tried a serif "premium" redesign (Bodoni Moda, plum + gold, animated example check, scroll-filled trail). Rejected and rolled back the same day.
+- Pricing: one flat $20 one-time price; removed the $30 big-catalog tier everywhere.
+- How it works: wider page, two columns on iPad/desktop. All pages checked at iPhone, iPad and desktop widths.
+- Guides: added /guides/mlc-registration, /guides/soundexchange, /guides/publisher-share; guide links moved to the footer.
+- Accuracy: only ASCAP writer-only members miss the publisher half (BMI pays both shares to self-published writers).
+- Growth: launch kit added to the growth plan doc (artist DMs, studio pitch, Reddit post, video scripts).
+
+## 2026-11-28
+- Growth: Growth & Conversion Plan doc (funnel audit, business model, channels, 30-day plan).
+- Conversion: hero link box, trust lines, founder note, sticky phone CTA; one-field email capture on every instant-check result.
+- Tracking: /api/event daily funnel counts and first-touch "source" on signups, shown on /admin.
+- Sharing/SEO: thank-you share prompt, og.png, OG tags, FAQ schema, sitemap.xml, robots.txt.
+- Checker: Spotify fallback pages across several small requests (up to 100 songs) instead of stopping around 17.
+- Pricing: $40 -> $19 one time + $30 for 25+ songs (later replaced by $20 flat).
+- Content: shorter homepage; new how-it-works.html (steps, payout timeline, 2027 deadline, FAQ).
+- Setup: GitHub push access approved (push to main deploys via Cloudflare); Cloudflare connector connected.
+- Business model: considered contingency pricing; stayed with a one-time fee.
+- Payouts: pay after registration, payout timeline, unpaid.html checker, progress emails on /admin.
+- Registration: even co-writer splits by default, live total, split-sheet.html.
+- Fixes: iOS date inputs, hidden buttons, blank co-writer message, checker CTA wrap.
+
+## 2026-11-27
+- Hosting: moved from Netlify (credits used up) to Cloudflare Workers at crowned.jordanpetan05.workers.dev; KV signups, private /admin, /api/health.
+- Checker: Spotify lookups within Cloudflare's 50-request limit and Spotify rate limits; error logging.
+- Content: hero "Your Music. Your Money. Go Get It."; automatic release dates.
+- Registration: next.html (after-you-register guide).
+- Checker: past checks + changes, site search, shareable results, prefilled registration, Spotify fallback for newer artists, credits.fm proxy.
+- Legal: register.html checklist, privacy.html, terms.html.
+- Launch: landing page, signup form, instant royalty checker.
+
+## Before the site (November 2026)
+- Pricing: $40 one-time main tier (cap: under $50).
+- Brand: renamed Backpay -> Crowned; tagline "Don't let the labels cash your checks."
+- 2026-11-16: first checker built (Spotify/Apple Music link -> MLC match status -> report); Netlify hosting set up.
+- 2026-11-16: $99 setup fee cut to $29; only Spotify and Apple Music links supported.
+- 2026-11-16: idea chosen (unclaimed royalty recovery for indie musicians); business plan and first landing page.
