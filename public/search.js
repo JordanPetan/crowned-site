@@ -65,7 +65,13 @@
     { title: 'Privacy', url: '/privacy.html', desc: 'What we collect, what we never ask for, and how to delete your info.',
       keys: ['privacy', 'data', 'personal info', 'delete', 'delete my info', 'safe', 'secure', 'ssn', 'social security', 'bank', 'password', 'sell my data'] },
     { title: 'Terms', url: '/terms.html', desc: 'Your rights stay yours. No guarantee of money. Refunds if we haven’t started.',
-      keys: ['terms', 'refund', 'guarantee', 'legal', 'contract', 'rights', 'ownership', 'agreement'] }
+      keys: ['terms', 'refund', 'guarantee', 'legal', 'contract', 'rights', 'ownership', 'agreement'] },
+    { title: 'Guide: register your songs with The MLC', url: '/guides/mlc-registration.html', desc: 'Free, step by step: join The MLC and register your songs for streaming royalties.',
+      keys: ['mlc', 'mechanical', 'register', 'ipi', 'self-administered', 'portal', 'streaming royalties', 'how to'] },
+    { title: 'Guide: sign up for SoundExchange', url: '/guides/soundexchange.html', desc: 'Digital radio royalties for artists: who registers, and the steps.',
+      keys: ['soundexchange', 'pandora', 'siriusxm', 'digital radio', 'featured artist', 'band', 'how to'] },
+    { title: 'Guide: the publisher share', url: '/guides/publisher-share.html', desc: 'Why ASCAP writer-only members miss half, and how to set up your own publisher.',
+      keys: ['publisher', 'publishing company', 'ascap', 'bmi', 'manuscript', 'half', 'writer share', 'how to'] }
   ];
 
   var STOP = { the: 1, a: 1, an: 1, to: 1, of: 1, for: 1, and: 1, is: 1, my: 1, i: 1, do: 1, how: 0, can: 1, in: 1, on: 1, it: 1, me: 1, what: 1, does: 1, with: 1, your: 1, you: 1 };
