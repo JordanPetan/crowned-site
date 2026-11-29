@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instant royalty check | Crowned</title>
-<meta name="description" content="Paste your Spotify artist link and see which of your songs may have unclaimed royalties.">
+<meta name="description" content="Paste your Spotify artist link and see which of your songs may have unclaimed royalties. Free, in about a minute.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crowned">
+<meta property="og:title" content="Do your songs have unclaimed royalties? Check free.">
+<meta property="og:description" content="Paste a Spotify artist link and see which songs have money waiting at The MLC.">
+<meta property="og:image" content="https://crowned.jordanpetan05.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101113">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -38,6 +45,9 @@ details summary{cursor:pointer;color:#B9BAB3;margin-top:12px}
 .diff{background:#1C2A20;border:1px solid #2F5A3A;border-radius:12px;padding:14px 16px;margin:16px 0;color:#CFEFD8;font-size:15px;line-height:1.55}
 
 [hidden]{display:none!important}
+.lead{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.lead input{flex:1 1 240px;width:auto}
+.lead .btn{font-size:17px;padding:14px 24px}
 
 a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
 </style>
@@ -58,7 +68,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
 <input id="link" name="link" type="url" inputmode="url" required placeholder="https://open.spotify.com/artist/..." aria-describedby="hint">
 <span id="hint" class="dim" style="font-size:13px">On Spotify: open your artist page, tap ··· then Share, then Copy link to artist.</span>
 <div><button class="btn" id="go" type="submit">Check my songs</button></div>
-<p id="status" class="dim" role="status" aria-live="polite" style="margin:0;font-size:15px"></p>
+<div id="status" class="dim" role="status" aria-live="polite" style="margin:0;font-size:15px"></div>
 </form>
 
 <section id="results" hidden style="margin-top:48px"></section>
@@ -75,6 +85,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
 <div class="wrap dim" style="padding:28px 24px;font-size:13px;line-height:1.6">Song data from <a href="https://credits.fm" style="color:#9A9B94">Credits.fm</a>, sourced from the Mechanical Licensing Collective (CC BY 4.0). Crowned isn't affiliated with the MLC. We don't save the links you check. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></div>
 </footer>
 
+<script src="/crowned.js"></script>
 <script src="/checker.js"></script>
 <script>
 (function () {
@@ -93,11 +104,12 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     btn.disabled = true; out.hidden = true; status.className = 'dim';
+    if (window.crownedTrack) crownedTrack('check_run');
     var i = 0; status.textContent = msgs[0];
     t = setInterval(function () { i = Math.min(i + 1, msgs.length - 1); status.textContent = msgs[i]; }, 3500);
     CrownedChecker.runCheck(input.value).then(render, function (err) {
       status.className = 'err'; status.textContent = err.message;
-      if (err.notFound) { savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html">Register my songs</a>'; }
+      if (err.notFound) { if (window.crownedTrack) crownedTrack('check_not_found'); savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html" data-track="register_click">Register my songs</a>'; out.innerHTML = leadCard(err.artist || '', input.value.trim(), 'Or get a free full report by email'); out.hidden = false; wireLead(out); }
     }).then(function () { clearInterval(t); btn.disabled = false; });
   });
 
@@ -159,10 +171,32 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
   renderHist();
 
   // Shareable links: /check.html?artist=SPOTIFY_ID runs the check automatically
-  var qid = new URLSearchParams(location.search).get('artist');
-  if (qid && /^[A-Za-z0-9]{22}$/.test(qid)) {
-    input.value = 'https://open.spotify.com/artist/' + qid;
+  var qs = new URLSearchParams(location.search), qid = qs.get('artist'), qlink = qs.get('link');
+  if ((qid && /^[A-Za-z0-9]{22}$/.test(qid)) || (qlink && /^https?:\/\//.test(qlink))) {
+    input.value = qid && /^[A-Za-z0-9]{22}$/.test(qid) ? 'https://open.spotify.com/artist/' + qid : qlink;
     setTimeout(function () { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }, 0);
+  }
+
+  // One-field request for the free full report (artist name and link are already known).
+  function leadCard(artist, link, title) {
+    return '<form class="card lead-form" style="margin:24px 0" data-artist="' + esc(artist) + '" data-link="' + esc(link) + '">' +
+      '<p class="display" style="font-size:22px;margin:0 0 6px">' + esc(title) + '</p>' +
+      '<p class="muted" style="margin:0;line-height:1.6;font-size:15px">This check only covers The MLC. We\u2019ll also check ASCAP/BMI, SoundExchange and session-player money, and email your full report within a week. Free, no commitment.</p>' +
+      '<div class="lead"><label for="leadEmail" style="position:absolute;left:-9999px">Email</label><input id="leadEmail" type="email" required placeholder="you@email.com" autocomplete="email"><button class="btn" type="submit">Send my full report</button></div>' +
+      '<p class="dim lead-msg" role="status" aria-live="polite" style="margin:10px 0 0;font-size:13px">Only used to send your report. Never sold.</p></form>';
+  }
+  function wireLead(scope) {
+    var f = scope.querySelector('.lead-form'); if (!f) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = f.querySelector('input').value.trim(), msg = f.querySelector('.lead-msg'), b = f.querySelector('button');
+      b.disabled = true; msg.className = 'dim lead-msg'; msg.textContent = 'Sending\u2026';
+      fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ 'form-name': 'free-check', artist: f.getAttribute('data-artist') || '', email: email, music_link: f.getAttribute('data-link') || '', source: (window.crownedSource ? crownedSource() : '') + ' via instant check' }) })
+        .then(function (res) { if (!res.ok) throw new Error(); if (window.crownedTrack) crownedTrack('report_request');
+          f.innerHTML = '<p class="display" style="font-size:22px;margin:0 0 6px">You\u2019re in.</p><p class="muted" style="margin:0;line-height:1.6">Your full report is on its way within a week, to ' + esc(email) + '.</p>'; })
+        .catch(function () { b.disabled = false; msg.className = 'err lead-msg'; msg.textContent = 'That didn\u2019t go through. Check your email address and try again.'; });
+    });
   }
 
   function render(r) {
@@ -177,10 +211,14 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
       '<div class="stat card unmatched"><b style="color:#FF8A3D">' + c.unmatched + '</b><span class="muted">no registered song found</span></div>' +
       '<div class="stat card no_publisher"><b style="color:#F2C14E">' + c.no_publisher + '</b><span class="muted">no publisher listed</span></div>' +
       '<div class="stat card ok"><b style="color:#5FD38D">' + c.ok + '</b><span class="muted">registered and matched</span></div></div>';
+    if (window.crownedTrack) crownedTrack(flagged ? 'check_found_issues' : 'check_all_clear');
     if (flagged) {
       html += '<div class="card" style="border-color:#F2C14E;margin-bottom:32px"><p class="display" style="font-size:22px;margin:0 0 8px">Want us to fix it?</p>' +
         '<p class="muted" style="margin:0 0 16px;line-height:1.6">We’ll register every song, check the places this tool can’t see, and help you claim what’s waiting. $19 once ($30 for 25+ songs), paid only after your songs are registered, and you keep 100% of your royalties.</p>' +
-        '<a class="btn" href="/register.html" id="fixBtn">Register these ' + flagged + ' songs</a><p style="margin:14px 0 0;font-size:14px"><a href="/#check">Or request a full manual check</a></p></div>';
+        '<a class="btn" href="/register.html" id="fixBtn" data-track="register_click">Register these ' + flagged + ' songs</a></div>';
+      html += leadCard(r.artist || '', input.value.trim(), 'Not ready? Get the full report free');
+    } else {
+      html += leadCard(r.artist || '', input.value.trim(), 'The MLC looks good. Check the other three?');
     }
     html += '<div class="card" style="margin-bottom:24px"><p style="margin:0;line-height:1.6"><b>Already signed up but not getting paid?</b> <span class="muted">The money is usually stuck somewhere fixable.</span> <a href="/unpaid.html">Find what\u2019s holding it up</a></p></div>';
     if (r.incomplete || r.capped) {
@@ -200,12 +238,13 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
     var prevCheck = recordCheck(r);
     var d = diffText(prevCheck, r);
     if (d) html = html.replace('<div class="stats">', d + '<div class="stats">');
-    out.innerHTML = html; out.hidden = false;
+    out.innerHTML = html; out.hidden = false; wireLead(out);
     var flaggedRows = r.rows.filter(function (x) { return x.status !== 'ok'; });
     savePrefill({ artist: r.artist || '', link: input.value.trim(), songs: flaggedRows.map(function (x) { return { title: x.title, isrc: x.isrc, date: x.date || '' }; }) });
     var shareUrl = location.origin + '/check.html?artist=' + encodeURIComponent(r.artistId || '');
     document.getElementById('shareBtn').addEventListener('click', function () {
       var b = this, text = (r.artist || 'My') + ' royalty check on Crowned';
+      if (window.crownedTrack) crownedTrack('share_click');
       if (navigator.share) { navigator.share({ title: text, url: shareUrl }).catch(function () {}); return; }
       copyText(shareUrl, function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Share these results'; }, 1800); });
     });

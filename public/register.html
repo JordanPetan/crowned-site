@@ -287,7 +287,7 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
     errEl.textContent = err; if (err) return;
     var btn = document.getElementById('submitBtn'); btn.disabled = true; btn.textContent = 'Building your checklist…';
     var body = new URLSearchParams({ 'form-name': 'registration', legal_name: d.legal_name, artist_name: d.artist_name, email: d.email,
-      pro: d.pro, mlc: d.mlc, soundexchange: d.soundexchange, distributor: d.distributor, songs: songsText(d) });
+      pro: d.pro, mlc: d.mlc, soundexchange: d.soundexchange, distributor: d.distributor, songs: songsText(d), source: window.crownedSource ? crownedSource() : '' });
     fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' }, body: body.toString() })
       .catch(function () {}) // show the checklist either way
       .then(function () { showPlan(d); });
@@ -380,6 +380,7 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
   });
 })();
 </script>
+<script src="/crowned.js"></script>
 <script src="/search.js"></script>
 </body>
 </html>

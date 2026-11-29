@@ -1,10 +1,11 @@
+import { count } from './events.js';
 // POST /api/submit: saves a signup (free check or registration) to Cloudflare KV (binding: SUBMISSIONS).
 // Works from plain HTML forms (redirects to /thanks.html) and from JavaScript (returns JSON).
 const FORMS = {
-  'free-check': ['artist', 'email', 'music_link'],
-  'registration': ['legal_name', 'artist_name', 'email', 'pro', 'mlc', 'soundexchange', 'distributor', 'songs'],
+  'free-check': ['artist', 'email', 'music_link', 'source'],
+  'registration': ['legal_name', 'artist_name', 'email', 'pro', 'mlc', 'soundexchange', 'distributor', 'songs', 'source'],
 };
-const MAX_LEN = { songs: 20000 };
+const MAX_LEN = { songs: 20000, source: 120 };
 
 async function readBody(request) {
   const type = request.headers.get('content-type') || '';
@@ -32,5 +33,6 @@ export async function onRequestPost({ request, env }) {
   if (!env.SUBMISSIONS) { console.error('SUBMISSIONS KV binding is missing'); return reply(false, 503); }
   const key = `${form}:${entry.received}:${crypto.randomUUID().slice(0, 8)}`;
   await env.SUBMISSIONS.put(key, JSON.stringify(entry));
+  await count(env.SUBMISSIONS, form === 'registration' ? 'register_submit' : 'signup').catch(() => {});
   return reply(true);
 }

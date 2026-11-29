@@ -3,6 +3,7 @@ import { onRequestPost as submit } from '../src/submit.js';
 import { onRequest as admin } from '../src/admin.js';
 import { onRequest as proxy } from '../src/credits-proxy.js';
 
+const signups = store => [...store.m.keys()].filter(k => !k.startsWith('stats:'));
 function kv() { const m = new Map(); return { m,
   put: async (k, v) => m.set(k, v), get: async k => m.get(k) ?? null, delete: async k => m.delete(k),
   list: async () => ({ keys: [...m.keys()].map(name => ({ name })), list_complete: true }) }; }
@@ -12,7 +13,7 @@ test('free-check form saves and redirects to thanks', async () => {
   const store = kv();
   const r = await submit({ request: form({ 'form-name': 'free-check', artist: 'Janey', email: 'j@x.com', music_link: 'https://open.spotify.com/artist/x', extra: 'ignored' }), env: { SUBMISSIONS: store } });
   assert.equal(r.status, 303); assert.equal(r.headers.get('location'), 'https://site.test/thanks.html');
-  const saved = JSON.parse([...store.m.values()][0]);
+  const saved = JSON.parse(store.m.get(signups(store)[0]));
   assert.equal(saved.artist, 'Janey'); assert.equal(saved.extra, undefined);
 });
 test('registration via JS gets JSON; honeypot and bad email handled', async () => {
@@ -25,7 +26,8 @@ test('registration via JS gets JSON; honeypot and bad email handled', async () =
   assert.equal(bad.status, 400);
   const unknown = await submit({ request: form({ 'form-name': 'other', email: 'j@x.com' }, 'application/json'), env: { SUBMISSIONS: store } });
   assert.equal(unknown.status, 400);
-  assert.equal(store.m.size, 1);
+  assert.equal(signups(store).length, 1);
+  assert.equal(JSON.parse(store.m.get([...store.m.keys()].find(k => k.startsWith('stats:')))).register_submit, 1);
 });
 test('missing storage reports failure instead of losing signups silently', async () => {
   const r = await submit({ request: form({ 'form-name': 'free-check', email: 'j@x.com' }, 'application/json'), env: {} });
@@ -41,9 +43,9 @@ test('admin requires the password, lists, exports, deletes', async () => {
   assert.match(page, /Janey &lt;b&gt;/); assert.match(page, /1 total/); assert.match(page, /Send update/); assert.match(page, /subject=Your%20songs%20are%20registered/);
   const csv = await (await admin({ request: new Request('https://site.test/admin?format=csv', { headers: auth }), env })).text();
   assert.match(csv, /"Janey <b>"/);
-  const key = [...store.m.keys()][0];
+  const key = signups(store)[0];
   const del = await admin({ request: new Request('https://site.test/admin', { method: 'POST', headers: { ...auth, 'content-type': 'application/x-www-form-urlencoded' }, body: 'delete=' + encodeURIComponent(key) }), env });
-  assert.equal(del.status, 303); assert.equal(store.m.size, 0);
+  assert.equal(del.status, 303); assert.equal(signups(store).length, 0);
   assert.equal((await admin({ request: new Request('https://site.test/admin'), env: { SUBMISSIONS: store } })).status, 401); // no password set = locked
 });
 test('credits proxy only forwards allowed paths', async () => {
@@ -69,4 +71,17 @@ test('worker routes api paths and falls back to static files', async () => {
   assert.equal((await worker.fetch(new Request('https://s.test/admin'), env)).status, 401);
   const r = await worker.fetch(new Request('https://s.test/api/submit', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' }, body: 'form-name=free-check&email=j@x.com' }), env);
   assert.equal(r.status, 503); // no storage in this test env
+});
+
+import { onRequestPost as event, EVENTS } from '../src/events.js';
+test('event counter: known names counted per day, unknown rejected, stats hidden from signups', async () => {
+  const store = kv(); const env = { SUBMISSIONS: store, ADMIN_PASSWORD: 'pw' };
+  const post = name => event({ request: new Request('https://site.test/api/event', { method: 'POST', body: JSON.stringify({ name }) }), env });
+  assert.equal((await post('check_run')).status, 204);
+  assert.equal((await post('check_run')).status, 204);
+  assert.equal((await post('evil')).status, 400);
+  const day = JSON.parse([...store.m.values()][0]);
+  assert.equal(day.check_run, 2); assert.ok(EVENTS.includes('signup'));
+  const page = await (await admin({ request: new Request('https://site.test/admin', { headers: { authorization: 'Basic ' + btoa('me:pw') } }), env })).text();
+  assert.match(page, /0 total/); assert.match(page, /Checks run<\/td><td[^>]*>2</);
 });

@@ -3,6 +3,7 @@ import { onRequestGet as spotifyArtist } from './spotify-artist.js';
 import { onRequestPost as submit } from './submit.js';
 import { onRequest as admin } from './admin.js';
 import { onRequest as creditsProxy } from './credits-proxy.js';
+import { onRequestPost as event } from './events.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -15,6 +16,7 @@ export default {
         { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
       if (p.startsWith('/api/credits/')) { c.params.path = p.slice('/api/credits/'.length).split('/').filter(Boolean); return await creditsProxy(c); }
       if (p === '/api/spotify-artist') return request.method === 'GET' ? await spotifyArtist(c) : new Response(null, { status: 405 });
+      if (p === '/api/event') return request.method === 'POST' ? await event(c) : new Response(null, { status: 405 });
       if (p === '/api/submit') return request.method === 'POST' ? await submit(c) : new Response(null, { status: 405 });
       if (p === '/admin' || p === '/admin/') return await admin(c);
       if (p.startsWith('/api/')) return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json' } });
