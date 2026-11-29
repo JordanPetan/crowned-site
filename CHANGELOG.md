@@ -6,6 +6,8 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Outreach: 4 ready-to-paste Reddit posts added to the growth plan doc (WATMM, musicmarketing, chicagomusic, Songwriting).
+- Outreach: 10 personal email drafts in Gmail to small Chicago artists with public booking emails (not sent; need a mailing address in the signature first).
 - Project: started this changelog (here and in the Crowned changelog doc).
 - Design: back to the original dark + gold look (Space Grotesk/Inter). Shorter copy; sections blend with soft gradients; content eases in on scroll (off with reduced motion); phone header on one line.
 - Design: tried a serif "premium" redesign (Bodoni Moda, plum + gold, animated example check, scroll-filled trail). Rejected and rolled back the same day.
