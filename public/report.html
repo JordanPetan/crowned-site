@@ -113,7 +113,7 @@ ol.todo li{margin-top:6px}
 
   function todo(res) {
     var items = [];
-    if (res && res.counts.unmatched) items.push('Register ' + res.counts.unmatched + ' song' + (res.counts.unmatched === 1 ? '' : 's') + ' at The MLC. The <a href="/register.html" data-prefill="1">free checklist</a> fills them in for you.');
+    if (res && res.counts.unmatched) items.push('Register ' + res.counts.unmatched + ' song' + (res.counts.unmatched === 1 ? '' : 's') + ' at The MLC. The <a href="/register.html" data-prefill="1">free checklist</a> fills ' + (res.counts.unmatched === 1 ? 'it' : 'them') + ' in for you.');
     else if (res) items.push('The MLC looks good. Nothing to register there right now.');
     else items.push('Register your songs at The MLC. The <a href="/register.html" data-prefill="1">free checklist</a> walks you through it.');
     items.push('Search your name at <a href="https://www.ascap.com/repertory" target="_blank" rel="noopener">ASCAP</a> or <a href="https://repertoire.bmi.com/" target="_blank" rel="noopener">BMI</a>. Make sure your songs and a publisher are listed.');
