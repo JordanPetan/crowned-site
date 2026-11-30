@@ -121,6 +121,16 @@ export async function albumTracks(albumIds, env, fetchFn = fetch) {
   return { tracks };
 }
 
+// Artist search by name (used to turn Apple Music links into a Spotify artist). Exact name matches only.
+const norm = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+export async function searchArtist(name, env, fetchFn = fetch) {
+  const token = await getToken(fetchFn, env.SPOTIFY_CLIENT_ID, env.SPOTIFY_CLIENT_SECRET);
+  const d = await api(fetchFn, token, `/search?type=artist&limit=10&q=${encodeURIComponent(String(name).slice(0, 100))}`, false, null);
+  const items = (d && d.artists && d.artists.items) || [];
+  const exact = items.filter(a => norm(a.name) === norm(name));
+  return { matches: exact.map(a => ({ id: a.id, name: a.name })) };
+}
+
 // ISRC codes for up to MAX_IDS tracks.
 export async function trackIsrcs(trackIds, env, fetchFn = fetch) {
   const budget = { left: MAX_SUBREQUESTS - 1 };
