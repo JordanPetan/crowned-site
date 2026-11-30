@@ -2,6 +2,19 @@ import test from 'node:test'; import assert from 'node:assert';
 import { onRequestPost as submit } from '../src/submit.js';
 import { onRequest as admin } from '../src/admin.js';
 import { onRequest as proxy } from '../src/credits-proxy.js';
+import { reportEmail, sendReportEmail } from '../src/email.js';
+
+test('report email: link, escaping, and send paths', async () => {
+  const e = reportEmail({ artist: 'Jane <b>', email: 'j@x.com', music_link: 'https://open.spotify.com/artist/abc' });
+  assert.deepEqual(e.to, ['j@x.com']);
+  assert.match(e.text, /crownedmusic\.com\/report\.html\?link=https%3A%2F%2Fopen\.spotify\.com%2Fartist%2Fabc/);
+  assert.ok(!e.html.includes('<b>Jane') && e.html.includes('Jane &lt;b&gt;'));
+  assert.equal(await sendReportEmail({ email: 'j@x.com', music_link: 'https://x' }, {}), 'off');
+  let sent; const ok = await sendReportEmail({ email: 'j@x.com', music_link: 'https://x' }, { RESEND_API_KEY: 'k' }, async (u, o) => { sent = { u, o }; return { ok: true }; });
+  assert.equal(ok, 'sent'); assert.equal(sent.u, 'https://api.resend.com/emails'); assert.equal(sent.o.headers.authorization, 'Bearer k');
+  const bad = await sendReportEmail({ email: 'j@x.com', music_link: 'https://x' }, { RESEND_API_KEY: 'k' }, async () => ({ ok: false, status: 403, text: async () => 'domain not verified' }));
+  assert.match(bad, /^failed: 403/);
+});
 
 const signups = store => [...store.m.keys()].filter(k => !k.startsWith('stats:'));
 function kv() { const m = new Map(); return { m,
