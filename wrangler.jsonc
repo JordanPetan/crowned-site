@@ -18,6 +18,8 @@
   },
   // Signups storage. Wrangler creates this KV namespace automatically on first deploy.
   "kv_namespaces": [{ "binding": "SUBMISSIONS" }],
+  // Daily at 15:00 UTC: monthly re-checks for Registration Kit buyers (a few per run).
+  "triggers": { "crons": ["0 15 * * *"] },
   "observability": { "enabled": true }
-  // Secrets (set in the Cloudflare dashboard, not here): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, ADMIN_PASSWORD, CREDITS_API_KEY (optional, raises lookup limits), RESEND_API_KEY (emails free-report links)
+  // Secrets (set in the Cloudflare dashboard, not here): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, ADMIN_PASSWORD, CREDITS_API_KEY (optional, raises lookup limits), RESEND_API_KEY (emails free-report links), STRIPE_SECRET_KEY (restricted key: read Checkout Sessions), STRIPE_PAYMENT_LINK (text: the $20 kit's Stripe Payment Link)
 }

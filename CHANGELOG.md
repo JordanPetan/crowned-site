@@ -6,6 +6,10 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Pricing: $20 Registration Kit (one time, Stripe). The guided checklist (register.html) is now the kit: songs filled in, every step in order, split sheets, co-writer message, plus monthly automatic re-checks emailed to the buyer. Free stays free: instant check, full report and guides. Positioning everywhere: registering yourself is free and doable; the kit makes it easy; publishing companies charge up to 5x more upfront and keep 15-20%.
+- Backend: /api/kit/config, /api/kit/claim (confirms the Stripe Checkout Session is paid, creates the kit, emails the kit link), /api/kit/me; kit.html return page; daily cron runs monthly re-checks (a few kits per run). Needs STRIPE_SECRET_KEY (secret) and STRIPE_PAYMENT_LINK (text). Admin shows kits sold and kit funnel counts.
+- Fix: How it works no longer says we check every system automatically (only The MLC is automatic; the report points to the rest). The results box no longer says "Want us to fix it?".
+- Terms (kit price, 14-day refund) and privacy (Stripe, Resend, monthly re-checks) updated.
 - Free report email: when someone asks for their report, Crowned emails them the link from reports@crownedmusic.com through Resend (free tier). Turns on when the RESEND_API_KEY secret is set; /admin shows each request's email status and an "Open their report" link; /api/health shows email_key.
 - Report: grammar fix in the to-do list ("fills it in" for one song).
 - Free full report is now automatic: new /report.html builds it instantly (MLC check of every song, plus personal steps and official lookup links for ASCAP/BMI, SoundExchange and the AFM & SAG-AFTRA Fund, and a to-do list). The homepage form and the email box on check results open it right away instead of promising a report "within a week". Removed the dollar-estimate promise (the report doesn't estimate amounts). New funnel count: "Full reports opened".

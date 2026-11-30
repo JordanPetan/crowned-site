@@ -4,4 +4,4 @@
 - Pushing to main deploys the live site (Cloudflare Workers Builds) within a couple of minutes.
 - Run the tests before pushing: node --test tests/*.test.*
 - Design: keep the original dark + gold look (Space Grotesk + Inter, #101113 / #F2C14E). Less text, chic and clear.
-- Price: free for now (decided 2026-11-29). No paid tiers, and no services that need manual work (calls, hand-made reports).
+- Price: free check, free full report and free guides; the Registration Kit is $20 one time (Stripe). No other tiers, and nothing that needs manual work (calls, hand-made reports).
