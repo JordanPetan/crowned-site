@@ -4,8 +4,10 @@ import { count } from './events.js';
 const FORMS = {
   'free-check': ['artist', 'email', 'music_link', 'source'],
   'registration': ['legal_name', 'artist_name', 'email', 'pro', 'mlc', 'soundexchange', 'distributor', 'songs', 'source'],
+  'help': ['artist', 'email', 'music_link', 'best_time', 'notes', 'source'], // $20 "register with us" call request
 };
-const MAX_LEN = { songs: 20000, source: 120 };
+const MAX_LEN = { songs: 20000, notes: 2000, source: 120 };
+const COUNTER = { 'registration': 'register_submit', 'help': 'help_request' };
 
 async function readBody(request) {
   const type = request.headers.get('content-type') || '';
@@ -33,6 +35,6 @@ export async function onRequestPost({ request, env }) {
   if (!env.SUBMISSIONS) { console.error('SUBMISSIONS KV binding is missing'); return reply(false, 503); }
   const key = `${form}:${entry.received}:${crypto.randomUUID().slice(0, 8)}`;
   await env.SUBMISSIONS.put(key, JSON.stringify(entry));
-  await count(env.SUBMISSIONS, form === 'registration' ? 'register_submit' : 'signup').catch(() => {});
+  await count(env.SUBMISSIONS, COUNTER[form] || 'signup').catch(() => {});
   return reply(true);
 }

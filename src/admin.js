@@ -43,7 +43,7 @@ export async function onRequest({ request, env }) {
   const rows = await Promise.all(shown.map(async k => ({ key: k.name, data: JSON.parse((await store.get(k.name)) || '{}') })));
 
   if (url.searchParams.get('format') === 'csv') {
-    const cols = ['received', 'form', 'artist', 'artist_name', 'legal_name', 'email', 'music_link', 'distributor', 'pro', 'mlc', 'soundexchange', 'songs', 'source'];
+    const cols = ['received', 'form', 'artist', 'artist_name', 'legal_name', 'email', 'music_link', 'distributor', 'pro', 'mlc', 'soundexchange', 'songs', 'best_time', 'notes', 'source'];
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const csv = [cols.join(',')].concat(rows.map(r => cols.map(c => q(r.data[c])).join(','))).join('\n');
     return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="crowned-signups.csv"' } });
@@ -52,10 +52,15 @@ export async function onRequest({ request, env }) {
   const card = r => {
     const d = r.data, name = d.artist || d.artist_name || '(no name)';
     const when = new Date(d.received).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' });
+    const music = `<div>Music: ${d.music_link ? `<a href="${esc(d.music_link)}" target="_blank" rel="noopener">${esc(d.music_link)}</a>` : ''}</div>`;
+    const from = d.source ? `<div class="dim">Came from: ${esc(d.source)}</div>` : '';
     const details = d.form === 'registration'
       ? `<div>Legal name: ${esc(d.legal_name)}</div><div>Distributor: ${esc(d.distributor || 'not given')}</div><div>ASCAP/BMI: ${esc(d.pro)} · MLC: ${esc(d.mlc)} · SoundExchange: ${esc(d.soundexchange)}</div><pre>${esc(d.songs)}</pre>`
-      : `${d.source ? `<div class="dim">Came from: ${esc(d.source)}</div>` : ''}<div>Music: ${d.music_link ? `<a href="${esc(d.music_link)}" target="_blank" rel="noopener">${esc(d.music_link)}</a>` : ''}</div>`;
-    return `<div class="c"><div class="top"><b>${esc(name)}</b><span class="tag ${d.form === 'registration' ? 'reg' : ''}">${d.form === 'registration' ? 'Registration' : 'Free check'}</span></div>
+      : d.form === 'help'
+        ? `${from}${music}<div>Good times: ${esc(d.best_time || 'not given')}</div>${d.notes ? `<pre>${esc(d.notes)}</pre>` : ''}`
+        : `${from}${music}`;
+    const tag = { registration: ['reg', 'DIY checklist'], help: ['help', '$20 call request'] }[d.form] || ['', 'Free check'];
+    return `<div class="c"><div class="top"><b>${esc(name)}</b><span class="tag ${tag[0]}">${tag[1]}</span></div>
       <div class="dim">${esc(when)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></div>${details}
       <div class="upd">Send update: ${updates(d, url.origin).map(u => `<a href="${esc(u.href)}">${esc(u.label)}</a>`).join(' ')}</div>
       <form method="post" onsubmit="return confirm('Delete this signup for good?')"><input type="hidden" name="delete" value="${esc(r.key)}"><button>Delete</button></form></div>`;
@@ -66,7 +71,8 @@ export async function onRequest({ request, env }) {
   const funnel = [
     ['Homepage visits', 'home_view'], ['Instant check page visits', 'check_view'], ['Checks run', 'check_run'],
     ['Checks that found issues', 'check_found_issues'], ['Free report requests (from check)', 'report_request'],
-    ['Clicked "Register"', 'register_click'], ['Free check signups (all forms)', 'signup'], ['Registration forms sent', 'register_submit'],
+    ['Clicked "Do it myself"', 'register_click'], ['Free check signups (all forms)', 'signup'], ['DIY checklists made', 'register_submit'],
+    ['Clicked "Book a $20 call"', 'help_click'], ['$20 call page visits', 'help_view'], ['$20 call requests', 'help_request'],
     ['Shares', 'share_click'],
   ];
   const statsHtml = `<div class="c"><b>Last 14 days</b><table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:14px">${funnel.map(([label, k]) => `<tr><td style="padding:4px 0;color:#B9BAB3">${label}</td><td style="text-align:right;font-weight:600">${sum(k)}</td></tr>`).join('')}</table>
@@ -74,7 +80,7 @@ export async function onRequest({ request, env }) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Signups | Crowned</title>
 <style>body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}.w{max-width:760px;margin:0 auto;padding:24px}a{color:#F2C14E}
 .c{background:#17181B;border:1px solid #2A2B2E;border-radius:14px;padding:16px;margin-top:12px;line-height:1.6;font-size:15px}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.dim{color:#9A9B94;font-size:14px}.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#2A2B2E}.tag.reg{background:#F2C14E;color:#101113}
+.dim{color:#9A9B94;font-size:14px}.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#2A2B2E}.tag.reg{background:#3A3B3F}.tag.help{background:#F2C14E;color:#101113}
 .upd{margin-top:10px;font-size:13px;color:#9A9B94}.upd a{margin-right:10px}pre{white-space:pre-wrap;background:#101113;border:1px solid #2A2B2E;border-radius:10px;padding:10px;font-size:13px}button{font:inherit;font-size:13px;color:#9A9B94;background:none;border:1px solid #3A3B3F;border-radius:99px;padding:5px 12px;margin-top:10px;cursor:pointer}</style></head>
 <body><div class="w"><h1 style="margin:8px 0 4px">Signups</h1><p class="dim">${keys.length} total${keys.length > shown.length ? `, showing newest ${shown.length}` : ''} · <a href="/admin?format=csv">Download spreadsheet (CSV)</a></p>
 ${statsHtml}
