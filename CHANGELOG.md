@@ -6,6 +6,7 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Fix: the floating "Check my songs free" button on phones showed in a plain serif font; the homepage now sets its font page-wide. Full test pass done on crownedmusic.com: all pages load, Spotify and Apple Music checks, error messages, free report form, DIY checklist, not-getting-paid tool, split sheet, site search, redirects, phone layout.
 - Domain: crownedmusic.com is live (bought on Cloudflare, connected as a Worker custom domain). Canonical links, share previews, sitemap and robots point to it; the old workers.dev address and www redirect there (API calls still work on every address).
 - Fix: Apple Music artist links never worked (the data source only reads album/song links). They now match the artist's exact name on Spotify (the most-followed profile if several share the name), and ask for the Spotify link if there's no exact match.
 - Fix: dead source links in the publisher-share guide (two BMI pages, one Audiomack page) replaced with BMI's current Royalty Policy Manual.
