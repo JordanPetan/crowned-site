@@ -7,7 +7,7 @@ Dates from 2026-11-27 on come from this repo's commit history; earlier entries c
 
 ## 2026-11-29
 - Domain: crownedmusic.com is live (bought on Cloudflare, connected as a Worker custom domain). Canonical links, share previews, sitemap and robots point to it; the old workers.dev address and www redirect there (API calls still work on every address).
-- Fix: Apple Music artist links never worked (the data source only reads album/song links). They now match the artist's exact name on Spotify, and ask for the Spotify link if there's no single exact match.
+- Fix: Apple Music artist links never worked (the data source only reads album/song links). They now match the artist's exact name on Spotify (the most-followed profile if several share the name), and ask for the Spotify link if there's no exact match.
 - Fix: dead source links in the publisher-share guide (two BMI pages, one Audiomack page) replaced with BMI's current Royalty Policy Manual.
 - Ready for a free credits.fm API key (Cloudflare secret CREDITS_API_KEY), which raises the lookup limit from 15 to 300 a minute; /api/health shows whether it's set.
 - Pricing: Crowned is free for now. Removed every $20 mention and the paid help/call boxes (homepage, results, checklist, After you register, Not getting paid, guides, How it works, terms, site search). Pricing section now shows two $0 cards: Free Check and Registration checklist. The free full report stays.
