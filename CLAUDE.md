@@ -4,4 +4,4 @@
 - Pushing to main deploys the live site (Cloudflare Workers Builds) within a couple of minutes.
 - Run the tests before pushing: node --test tests/*.test.*
 - Design: keep the original dark + gold look (Space Grotesk + Inter, #101113 / #F2C14E). Less text, chic and clear.
-- Price: $20 one time, no other tiers.
+- Price: free for now (decided 2026-11-29). No paid tiers, and no services that need manual work (calls, hand-made reports).
