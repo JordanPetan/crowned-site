@@ -53,26 +53,44 @@
       date: track.release_date || null,
       creditsUrl: 'https://credits.fm/isrc/' + track.isrc
     };
-    var writers = rec && Array.isArray(rec.songwriters) ? rec.songwriters : [];
-    if (!rec || rec.match_status !== 'matched' || writers.length === 0) {
+    var writers = rec && Array.isArray(rec.songwriters) ? rec.songwriters.filter(function (w) { return w && String(w.name || '').trim(); }) : [];
+    // The song (composition) counts as registered if the MLC has writers or a song code for it,
+    // even when this particular recording isn't linked to it yet.
+    var songRegistered = !!rec && (writers.length > 0 || !!rec.mlc_song_code);
+    if (!songRegistered) {
       row.status = 'unmatched';
-      row.label = 'No registered song found';
-      row.detail = 'This recording isn’t linked to a registered song at the MLC, so songwriter streaming money for it may be sitting unclaimed.';
+      row.label = 'Not found at the MLC';
+      row.detail = 'We couldn’t find a registered song for this recording in the public MLC data. If you wrote it, its songwriter streaming money may be unclaimed. Covers and very new releases can also show up here.';
       return row;
     }
-    row.writers = writers.map(function (w) { return w.name; }).filter(Boolean);
+    row.writers = uniqueNames(writers);
     row.mlcUrl = rec.mlc_portal_url || null;
-    var noPub = writers.filter(function (w) { return !hasPublisher(w); });
-    if (noPub.length) {
+    // "Review" bucket (kept under the no_publisher key for compatibility): registered, but worth a quick look.
+    if (rec.match_status !== 'matched') {
       row.status = 'no_publisher';
-      row.label = 'Registered, but no publisher listed';
-      row.detail = 'No publisher is listed for ' + noPub.map(function (w) { return titleCase(w.name || 'a writer'); }).join(', ') + '. If you self-publish, part of your money may not be getting collected.';
+      row.label = 'Song registered, recording not linked yet';
+      row.detail = 'The song is registered at the MLC' + (row.writers.length ? ' (writers: ' + row.writers.join(', ') + ')' : '') + ', but this recording isn’t linked to it in the public data yet. Publishers usually sort this out. If you self-publish, you can claim the match in the MLC portal.';
+      return row;
+    }
+    if (!writers.some(hasPublisher)) {
+      row.status = 'no_publisher';
+      row.label = 'Registered, no publisher shown';
+      row.detail = 'Registered at the MLC with no publisher listed for ' + row.writers.join(', ') + '. That’s normal if you self-publish. If you’re a writer-only member at ASCAP, make sure you’re collecting your publisher share.';
       return row;
     }
     row.status = 'ok';
     row.label = 'Registered and matched';
     row.detail = 'Looks good at the MLC.';
     return row;
+  }
+
+  function uniqueNames(writers) {
+    var seen = {}, out = [];
+    writers.forEach(function (w) {
+      var n = titleCase(String(w.name || '').trim()), k = n.replace(/[^a-z]/gi, '').toLowerCase();
+      if (n && !seen[k]) { seen[k] = 1; out.push(n); }
+    });
+    return out;
   }
 
   function titleCase(s) {
@@ -219,7 +237,7 @@
   function runCheck(rawUrl, fetchFn) {
     fetchFn = fetchFn || root.fetch.bind(root);
     return getCatalog(rawUrl, fetchFn).then(function (cat) {
-      if (!cat.tracks.length) { var nf = userError('None of your songs showed up in the public royalty records. That usually means they were never registered, so money they\u2019ve earned may be waiting. We can register them for you.'); nf.notFound = true; nf.artist = cat.artist; nf.artistId = cat.id; throw nf; }
+      if (!cat.tracks.length) { var nf = userError('We couldn\u2019t find your songs in the public royalty records. That can mean they were never registered, or that the records haven\u2019t caught up with your releases yet. A free full report will tell you for sure.'); nf.notFound = true; nf.artist = cat.artist; nf.artistId = cat.id; throw nf; }
       return lookupIsrcs(fetchFn, cat.tracks.map(function (t) { return t.isrc; })).then(function (recs) {
         var rows = cat.tracks.map(function (t) { return classifyTrack(t, recs[t.isrc]); })
           .filter(function (r, idx) { return recs[cat.tracks[idx].isrc] !== undefined; });

@@ -30,8 +30,10 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillSource); else fillSource();
 
   // Page views for the pages that matter in the funnel.
-  var views = { '/': 'home_view', '/index.html': 'home_view', '/check.html': 'check_view', '/register.html': 'register_view', '/how-it-works.html': 'how_view' };
-  if (views[location.pathname]) track(views[location.pathname]);
+  var views = { '/': 'home_view', '/index.html': 'home_view', '/check.html': 'check_view', '/register.html': 'register_view', '/how-it-works.html': 'how_view', '/help.html': 'help_view' };
+  // Cloudflare serves pages without ".html" too (e.g. /check), so count those as well.
+  var view = views[location.pathname] || views[location.pathname + '.html'];
+  if (view) track(view);
 
   // Any element with data-track="event_name" counts when clicked.
   document.addEventListener('click', function (e) {

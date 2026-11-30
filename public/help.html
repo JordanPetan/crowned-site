@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register with us, $20 | Crowned</title>
+<meta name="description" content="A 30-minute call where we sign you up and register every song together, all in your name. $20 once, paid after it's done. You keep 100% of your royalties.">
+<meta name="theme-color" content="#101113">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
+a{color:#F2C14E}a:hover{color:#FFD97A}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.muted{color:#B9BAB3}.dim{color:#9A9B94}
+.card{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:24px;margin-top:24px}
+label{display:block;font-size:14px;font-weight:500;margin:16px 0 6px}
+input,textarea{font:inherit;font-size:16px;color:#EDEDE8;background:#101113;border:1px solid #3A3B3F;border-radius:10px;padding:12px 14px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid #F2C14E;outline-offset:1px}
+.btn{font:inherit;font-size:17px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:16px 28px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.6;cursor:wait}
+a.btn,a.btn:hover{color:#101113}
+.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:14px;padding:12px 0;border-top:1px solid #2A2B2E;line-height:1.55}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);font-family:'Space Grotesk',sans-serif;font-weight:700;color:#F2C14E;flex:0 0 18px}
+.err{color:#FFB08A;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="wrap" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<a href="/check.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Instant check</a>
+</header>
+
+<main class="wrap" style="padding-bottom:96px">
+<div id="intro">
+<p style="font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E;margin:32px 0 12px">With us · $20 once</p>
+<h1 class="display" style="font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:0">We'll register your songs with you.</h1>
+<p class="muted" style="font-size:18px;line-height:1.6">One 30-minute call. Everything is set up in your name, the money goes straight to you, and you keep 100% of your royalties.</p>
+
+<div class="card">
+<h2 class="display" style="font-size:22px;margin:0">What happens</h2>
+<ol class="steps">
+<li><span>You send this form. We email you within 2 days to pick a time.</span></li>
+<li><span>Before the call, we look up your catalog everywhere it should be registered.</span></li>
+<li><span>On the call, we sign you up for anything you're missing (ASCAP or BMI, The MLC, SoundExchange) and register every song together. You type your own personal and bank details, so we never see them.</span></li>
+<li><span>When your songs are registered, you pay $20. Nothing before that.</span></li>
+<li><span>We check back as your songs get matched, usually within 1 to 3 months.</span></li>
+</ol>
+</div>
+
+<form id="help" class="card" novalidate>
+<input type="hidden" name="form-name" value="help">
+<p style="display:none"><label>Leave this empty: <input name="bot-field"></label></p>
+<h2 class="display" style="font-size:22px;margin:0">Book your call</h2>
+<label for="h-artist">Artist or band name</label><input id="h-artist" name="artist" required>
+<label for="h-email">Email</label><input id="h-email" name="email" type="email" required autocomplete="email">
+<label for="h-link">Your Spotify or Apple Music artist link</label><input id="h-link" name="music_link" type="url" inputmode="url" placeholder="https://open.spotify.com/artist/...">
+<label for="h-time">Good times for a call <span class="dim" style="font-weight:400">(optional)</span></label><input id="h-time" name="best_time" placeholder="e.g. weekday evenings, Central time">
+<label for="h-notes">Anything we should know? <span class="dim" style="font-weight:400">(optional)</span></label><textarea id="h-notes" name="notes" placeholder="Co-writers, songs you're unsure about, accounts you already have"></textarea>
+<p class="err" id="h-err" role="alert"></p>
+<button class="btn" type="submit" id="h-btn">Book my call</button>
+<p class="dim" style="font-size:13px;line-height:1.5;margin:12px 0 0">No payment now. Only used to set up your call, never sold. <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+</form>
+
+<p class="muted" style="font-size:15px;line-height:1.6;margin-top:24px">Rather do it yourself? The <a href="/register.html">free step-by-step checklist</a> walks you through every sign-up. Tight on money? <a href="mailto:jordanpetan05@gmail.com">Tell us.</a></p>
+</div>
+
+<div id="done" hidden>
+<p style="font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#5FD38D;margin:48px 0 12px">Request sent</p>
+<h1 class="display" style="font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:0">You're on the list.</h1>
+<p class="muted" style="font-size:18px;line-height:1.6" id="done-msg">We'll email you within 2 days to pick a time for your call.</p>
+<p><a class="btn" href="/check.html">Run the instant check meanwhile</a></p>
+</div>
+</main>
+
+<footer style="border-top:1px solid #2A2B2E">
+<div class="wrap dim" style="padding:28px 24px;font-size:13px;line-height:1.6">Crowned. Made by musicians, for musicians. Not affiliated with ASCAP, BMI, The MLC, or SoundExchange. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></div>
+</footer>
+
+<script src="/crowned.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('help'), err = document.getElementById('h-err'), btn = document.getElementById('h-btn');
+  // Prefill from the instant check (same-tab handoff) or ?artist=&link= in the URL.
+  try {
+    var p = JSON.parse(sessionStorage.getItem('crowned_prefill') || 'null') || {};
+    var qs = new URLSearchParams(location.search);
+    document.getElementById('h-artist').value = qs.get('artist') || p.artist || '';
+    document.getElementById('h-link').value = qs.get('link') || p.link || '';
+  } catch (x) {}
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = {}; new FormData(f).forEach(function (v, k) { d[k] = String(v).trim(); });
+    if (!d.artist) { err.textContent = 'Add your artist or band name.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { err.textContent = 'Add a valid email so we can reach you.'; return; }
+    err.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
+    d.source = window.crownedSource ? crownedSource() : '';
+    fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(d) })
+      .then(function (r) { if (!r.ok) throw new Error();
+        document.getElementById('done-msg').textContent = 'We’ll email ' + d.email + ' within 2 days to pick a time for your call.';
+        document.getElementById('intro').hidden = true; document.getElementById('done').hidden = false; window.scrollTo(0, 0); })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Book my call'; err.textContent = 'That didn’t go through. Try again, or email jordanpetan05@gmail.com.'; });
+  });
+})();
+</script>
+<script src="/search.js"></script>
+</body>
+</html>
