@@ -6,6 +6,7 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Reverted: removed the $20 call page (/help.html) and its backend form type and counters. Pricing, the DIY checklist page, How it works and the results "Want us to fix it?" button are back to how they were before. The checker accuracy fixes and the removed manual-check header link stay.
 - Checker accuracy: a song now counts as registered when the MLC data has its writers or song code, even if this recording isn't linked yet (was wrongly "not registered"; e.g. Radiohead showed 64/100 "need attention"). "No publisher" only when no writer has one. Those cases moved to a "registered, worth a quick look" bucket that no longer counts as needing attention. Softer, honest wording on results and the not-found message.
 - Product: new /help.html, a real way to book the $20 "register with us" call (was only a mailto at the bottom of the DIY checklist). Results now offer two clear choices: "Book a $20 call" or "Do it myself, free". Homepage pricing explains the call and links to both; register.html is labeled as the free do-it-yourself path; How it works step 1 no longer describes the DIY form.
 - Backend: "help" form type saved to KV, shown on /admin as "$20 call request"; new funnel counts (help_click, help_view, help_request).
