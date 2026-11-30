@@ -107,7 +107,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
     t = setInterval(function () { i = Math.min(i + 1, msgs.length - 1); status.textContent = msgs[i]; }, 3500);
     CrownedChecker.runCheck(input.value).then(render, function (err) {
       status.className = 'err'; status.textContent = err.message;
-      if (err.notFound) { if (window.crownedTrack) crownedTrack('check_not_found'); savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html" data-track="register_click">Register my songs</a>'; out.innerHTML = leadCard(err.artist || '', input.value.trim(), 'Or get a free full report by email'); out.hidden = false; wireLead(out); }
+      if (err.notFound) { if (window.crownedTrack) crownedTrack('check_not_found'); savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html" data-track="register_click">Register my songs</a>'; out.innerHTML = leadCard(err.artist || '', input.value.trim(), 'Get your free full report'); out.hidden = false; wireLead(out); }
     }).then(function () { clearInterval(t); btn.disabled = false; });
   });
 
@@ -179,9 +179,9 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
   function leadCard(artist, link, title) {
     return '<form class="card lead-form" style="margin:24px 0" data-artist="' + esc(artist) + '" data-link="' + esc(link) + '">' +
       '<p class="display" style="font-size:22px;margin:0 0 6px">' + esc(title) + '</p>' +
-      '<p class="muted" style="margin:0;line-height:1.6;font-size:15px">This check only covers The MLC. We\u2019ll also check ASCAP/BMI, SoundExchange and session-player money, and email your full report within a week. Free, no commitment.</p>' +
-      '<div class="lead"><label for="leadEmail" style="position:absolute;left:-9999px">Email</label><input id="leadEmail" type="email" required placeholder="you@email.com" autocomplete="email"><button class="btn" type="submit">Send my full report</button></div>' +
-      '<p class="dim lead-msg" role="status" aria-live="polite" style="margin:10px 0 0;font-size:13px">Only used to send your report. Never sold.</p></form>';
+      '<p class="muted" style="margin:0;line-height:1.6;font-size:15px">This check covers The MLC. Your full report adds ASCAP/BMI, SoundExchange and session-player money, with direct links and a to-do list. Ready in about a minute, free.</p>' +
+      '<div class="lead"><label for="leadEmail" style="position:absolute;left:-9999px">Email</label><input id="leadEmail" type="email" required placeholder="you@email.com" autocomplete="email"><button class="btn" type="submit">Open my full report</button></div>' +
+      '<p class="dim lead-msg" role="status" aria-live="polite" style="margin:10px 0 0;font-size:13px">Only used for updates about your songs. Never sold.</p></form>';
   }
   function wireLead(scope) {
     var f = scope.querySelector('.lead-form'); if (!f) return;
@@ -192,7 +192,9 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
       fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ 'form-name': 'free-check', artist: f.getAttribute('data-artist') || '', email: email, music_link: f.getAttribute('data-link') || '', source: (window.crownedSource ? crownedSource() : '') + ' via instant check' }) })
         .then(function (res) { if (!res.ok) throw new Error(); if (window.crownedTrack) crownedTrack('report_request');
-          f.innerHTML = '<p class="display" style="font-size:22px;margin:0 0 6px">You\u2019re in.</p><p class="muted" style="margin:0;line-height:1.6">Your full report is on its way within a week, to ' + esc(email) + '.</p>'; })
+          var rl = '/report.html?link=' + encodeURIComponent(f.getAttribute('data-link') || '');
+          f.innerHTML = '<p class="display" style="font-size:22px;margin:0 0 6px">Your report is ready.</p><p class="muted" style="margin:0 0 12px;line-height:1.6">Opening it now\u2026</p><a class="btn" href="' + esc(rl) + '">Open my full report</a>';
+          setTimeout(function () { location.href = rl; }, 600); })
         .catch(function () { b.disabled = false; msg.className = 'err lead-msg'; msg.textContent = 'That didn\u2019t go through. Check your email address and try again.'; });
     });
   }
@@ -209,7 +211,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
       '<div class="stat card unmatched"><b style="color:#FF8A3D">' + c.unmatched + '</b><span class="muted">not found at the MLC</span></div>' +
       '<div class="stat card no_publisher"><b style="color:#F2C14E">' + c.no_publisher + '</b><span class="muted">registered, worth a quick look</span></div>' +
       '<div class="stat card ok"><b style="color:#5FD38D">' + c.ok + '</b><span class="muted">registered and matched</span></div></div>' +
-      '<p class="dim" style="font-size:14px;line-height:1.6;margin:0 0 24px">Results come from public MLC data, so treat them as leads, not proof. Your free full report confirms each song.</p>';
+      '<p class="dim" style="font-size:14px;line-height:1.6;margin:0 0 24px">Results come from public MLC data, so treat them as leads, not proof. Your free full report covers the other three places money can hide.</p>';
     if (window.crownedTrack) crownedTrack(flagged ? 'check_found_issues' : 'check_all_clear');
     if (flagged) {
       html += '<div class="card" style="border-color:#F2C14E;margin-bottom:32px"><p class="display" style="font-size:22px;margin:0 0 8px">Want us to fix it?</p>' +

@@ -250,7 +250,7 @@
   function runCheck(rawUrl, fetchFn) {
     fetchFn = fetchFn || root.fetch.bind(root);
     return getCatalog(rawUrl, fetchFn).then(function (cat) {
-      if (!cat.tracks.length) { var nf = userError('We couldn\u2019t find your songs in the public royalty records. That can mean they were never registered, or that the records haven\u2019t caught up with your releases yet. A free full report will tell you for sure.'); nf.notFound = true; nf.artist = cat.artist; nf.artistId = cat.id; throw nf; }
+      if (!cat.tracks.length) { var nf = userError('We couldn\u2019t find your songs in the public royalty records. That can mean they were never registered, or that the records haven\u2019t caught up with your releases yet.'); nf.notFound = true; nf.artist = cat.artist; nf.artistId = cat.id; throw nf; }
       return lookupIsrcs(fetchFn, cat.tracks.map(function (t) { return t.isrc; })).then(function (recs) {
         var rows = cat.tracks.map(function (t) { return classifyTrack(t, recs[t.isrc]); })
           .filter(function (r, idx) { return recs[cat.tracks[idx].isrc] !== undefined; });

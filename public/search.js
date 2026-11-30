@@ -42,7 +42,7 @@
       keys: ['history', 'past checks', 'previous', 'already checked', 'old results', 'last check', 'saved results', 'my checks', 'compare', 'changes'] },
     { title: 'Share your results', url: '/check.html', desc: 'Get a link to your check that you can text to a bandmate or manager.',
       keys: ['share', 'send', 'link', 'text', 'bandmate', 'manager'] },
-    { title: 'Get the free full report', url: '/#check', desc: 'Free. A report on every place your money can hide, sent to your email.',
+    { title: 'Get the free full report', url: '/report.html', desc: 'Free, in about a minute. Every place your money can hide, with direct links and a to-do list.',
       keys: ['manual', 'full check', 'report', 'free check', 'request', 'review', 'help me'] },
     { title: 'Pricing: free, no cut', url: '/#pricing', desc: 'Crowned is free: the check, the report, the checklist and the guides. You keep 100% of your royalties.',
       keys: ['price', 'pricing', 'cost', 'costs', 'fee', 'fees', 'how much', 'pay', '$20', '20', 'cheap', 'free', 'commission', 'percentage', 'cut'] },

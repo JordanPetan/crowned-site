@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your free royalty report | Crowned</title>
+<meta name="description" content="Your free Crowned report: which songs are registered at The MLC, and exactly where to check for the rest of your royalties.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101113">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
+a{color:#F2C14E}a:hover{color:#FFD97A}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.muted{color:#B9BAB3}.dim{color:#9A9B94}
+.card{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:24px;margin-top:20px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E;margin:0 0 8px}
+.btn{font:inherit;font-size:16px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:14px 24px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn2{font:inherit;font-size:15px;font-weight:600;color:#EDEDE8;background:transparent;border:1px solid #3A3B3F;border-radius:999px;padding:11px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+input{font:inherit;font-size:16px;color:#EDEDE8;background:#101113;border:1px solid #3A3B3F;border-radius:10px;padding:14px 16px;width:100%}
+input:focus{outline:2px solid #F2C14E;outline-offset:1px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.stat{flex:1 1 160px;background:#101113;border:1px solid #2A2B2E;border-radius:12px;padding:14px}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:36px;line-height:1}
+.song{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #2A2B2E;font-size:15px}
+.dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:6px}
+.unmatched .dot{background:#FF8A3D}.no_publisher .dot{background:#F2C14E}.ok .dot{background:#5FD38D}
+details summary{cursor:pointer;color:#B9BAB3;margin-top:12px;font-weight:600}
+ol.todo{margin:12px 0 0;padding-left:22px;line-height:1.7}
+ol.todo li{margin-top:6px}
+.num{display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#F2C14E;color:#101113;font-weight:700;font-size:14px;margin-right:10px}
+.err{color:#FFB08A}
+[hidden]{display:none!important}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff!important;border-color:#bbb!important}.muted,.dim,p,li{color:#222!important}.noprint{display:none!important}a{color:#000}}
+</style>
+</head>
+<body>
+<header class="wrap noprint" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<a href="/check.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Instant check</a>
+</header>
+
+<main class="wrap" style="padding-bottom:96px">
+<p class="eyebrow" style="margin-top:32px">Your free full report</p>
+<h1 class="display" id="title" style="font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-1.5px;margin:0">Find every place your money can hide.</h1>
+<p class="muted" id="sub" style="font-size:17px;line-height:1.6;margin:12px 0 0">We check The MLC for you automatically, then show you exactly where to look for the rest. About 10 minutes in total.</p>
+
+<form id="start" class="card noprint" hidden>
+<label for="link" style="display:block;font-weight:500;font-size:14px;margin-bottom:8px">Your Spotify or Apple Music artist link</label>
+<input id="link" type="url" inputmode="url" required placeholder="https://open.spotify.com/artist/...">
+<div class="acts"><button class="btn" type="submit">Build my report</button></div>
+</form>
+
+<p id="status" class="dim" role="status" aria-live="polite" style="font-size:15px;margin:20px 0 0"></p>
+
+<div id="report" hidden>
+<section class="card" id="mlc"></section>
+
+<section class="card">
+<p class="eyebrow"><span class="num">2</span>ASCAP or BMI</p>
+<h2 class="display" style="font-size:24px;margin:4px 0 8px">Performance royalties</h2>
+<p class="muted" style="line-height:1.6;margin:0">Radio, TV, venues, live shows and streaming performances pay through ASCAP or BMI. Search your name in their public databases and check two things: are your songs listed, and is a publisher listed next to your name?</p>
+<ul class="muted" style="line-height:1.7;margin:10px 0 0;padding-left:20px">
+<li><b style="color:#EDEDE8">Songs missing?</b> You're likely not registered there yet. The <a href="/register.html" data-prefill="1">free checklist</a> walks you through joining and registering.</li>
+<li><b style="color:#EDEDE8">At ASCAP with no publisher listed?</b> You're probably missing the publisher half of your performance money. <a href="/guides/publisher-share.html">How to collect it</a></li>
+<li><b style="color:#EDEDE8">At BMI with no publisher?</b> That's normal: BMI pays both halves to self-published writers.</li>
+</ul>
+<div class="acts noprint"><a class="btn2" href="https://www.ascap.com/repertory" target="_blank" rel="noopener">Search ASCAP</a><a class="btn2" href="https://repertoire.bmi.com/" target="_blank" rel="noopener">Search BMI</a></div>
+</section>
+
+<section class="card">
+<p class="eyebrow"><span class="num">3</span>SoundExchange</p>
+<h2 class="display" style="font-size:24px;margin:4px 0 8px">Digital radio royalties</h2>
+<p class="muted" style="line-height:1.6;margin:0">Pandora, SiriusXM and internet radio pay artists through SoundExchange. If you've never signed up, money may already be waiting under your artist name. Use their search to check, then register free.</p>
+<div class="acts noprint"><a class="btn2" href="https://www.soundexchange.com/what-we-do/for-artists-labels-and-producers/" target="_blank" rel="noopener">Search SoundExchange</a><a class="btn2" href="/guides/soundexchange.html">Step-by-step guide</a></div>
+</section>
+
+<section class="card">
+<p class="eyebrow"><span class="num">4</span>Session players and singers</p>
+<h2 class="display" style="font-size:24px;margin:4px 0 8px">The AFM &amp; SAG-AFTRA Fund</h2>
+<p class="muted" style="line-height:1.6;margin:0">Musicians and singers on a recording can be owed money even if they aren't the main artist. Search your name, and your band members' names, in the Fund's unclaimed list.</p>
+<div class="acts noprint"><a class="btn2" href="https://afmsagaftrafund.org/Search/Unclaimed" target="_blank" rel="noopener">Search unclaimed royalties</a></div>
+</section>
+
+<section class="card" style="border-color:#F2C14E">
+<h2 class="display" style="font-size:24px;margin:0 0 4px">Your to-do list</h2>
+<ol class="todo" id="todo"></ol>
+<div class="acts noprint"><button type="button" class="btn2" id="copyLink">Copy link to this report</button><button type="button" class="btn2" onclick="window.print()">Print or save as PDF</button></div>
+<p class="dim" style="font-size:13px;margin:12px 0 0">This report updates every time you open it, so bookmark it and come back in 1 to 3 months to see songs get matched.</p>
+</section>
+
+<p class="dim" style="font-size:13px;line-height:1.6;margin-top:24px">MLC results come from public records (Credits.fm, CC BY 4.0) and can lag behind, so treat them as leads, not proof. Crowned isn't affiliated with The MLC, ASCAP, BMI, SoundExchange or the AFM &amp; SAG-AFTRA Fund. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></p>
+</div>
+</main>
+
+<script src="/crowned.js"></script>
+<script src="/checker.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var qs = new URLSearchParams(location.search), id = qs.get('artist'), link = qs.get('link');
+  if (id && /^[A-Za-z0-9]{22}$/.test(id)) link = 'https://open.spotify.com/artist/' + id;
+  var current = { artist: '', link: link || '', unmatched: [] };
+
+  function songRow(r) { return '<div class="song ' + esc(r.status) + '"><span class="dot" aria-hidden="true"></span><div><div style="font-weight:600">' + esc(r.title) + '</div>' + (r.release ? '<div class="dim" style="font-size:13px">' + esc(r.release) + '</div>' : '') + '</div></div>'; }
+
+  function todo(res) {
+    var items = [];
+    if (res && res.counts.unmatched) items.push('Register ' + res.counts.unmatched + ' song' + (res.counts.unmatched === 1 ? '' : 's') + ' at The MLC. The <a href="/register.html" data-prefill="1">free checklist</a> fills them in for you.');
+    else if (res) items.push('The MLC looks good. Nothing to register there right now.');
+    else items.push('Register your songs at The MLC. The <a href="/register.html" data-prefill="1">free checklist</a> walks you through it.');
+    items.push('Search your name at <a href="https://www.ascap.com/repertory" target="_blank" rel="noopener">ASCAP</a> or <a href="https://repertoire.bmi.com/" target="_blank" rel="noopener">BMI</a>. Make sure your songs and a publisher are listed.');
+    items.push('Search your artist name at <a href="https://www.soundexchange.com/what-we-do/for-artists-labels-and-producers/" target="_blank" rel="noopener">SoundExchange</a>, then register free.');
+    items.push('Search your name in the <a href="https://afmsagaftrafund.org/Search/Unclaimed" target="_blank" rel="noopener">AFM &amp; SAG-AFTRA Fund</a> unclaimed list.');
+    items.push('Already signed up but not getting paid? <a href="/unpaid.html">Find what’s holding it up</a>.');
+    items.push('Open this report again in 1 to 3 months to watch songs turn green.');
+    $('#todo').innerHTML = items.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  }
+
+  function renderMlc(res) {
+    var c = res.counts, total = res.rows.length;
+    var notFound = res.rows.filter(function (r) { return r.status === 'unmatched'; });
+    var look = res.rows.filter(function (r) { return r.status === 'no_publisher'; });
+    var ok = res.rows.filter(function (r) { return r.status === 'ok'; });
+    current.unmatched = notFound;
+    var head = notFound.length ? notFound.length + ' of ' + total + ' songs ' + (notFound.length === 1 ? 'wasn’t' : 'weren’t') + ' found at The MLC.' : 'All ' + total + ' songs we found are registered at The MLC.';
+    $('#mlc').innerHTML = '<p class="eyebrow"><span class="num">1</span>The MLC · checked for you</p>' +
+      '<h2 class="display" style="font-size:24px;margin:4px 0 8px">Songwriter streaming royalties</h2>' +
+      '<p class="muted" style="line-height:1.6;margin:0">' + esc(head) + ' The MLC holds the songwriter’s share of US streaming money until a song is registered and matched.</p>' +
+      '<div class="stats"><div class="stat"><b style="color:#FF8A3D">' + c.unmatched + '</b><span class="muted">not found</span></div><div class="stat"><b style="color:#F2C14E">' + c.no_publisher + '</b><span class="muted">registered, worth a look</span></div><div class="stat"><b style="color:#5FD38D">' + c.ok + '</b><span class="muted">registered and matched</span></div></div>' +
+      (notFound.length ? '<p style="font-weight:600;margin:20px 0 0">Not found at The MLC</p>' + notFound.map(songRow).join('') + '<div class="acts noprint"><a class="btn" href="/register.html" data-prefill="1">Register ' + (notFound.length === 1 ? 'this song' : 'these songs') + ' free</a></div>' : '') +
+      (look.length ? '<details><summary>Registered, worth a quick look (' + look.length + ')</summary><p class="dim" style="font-size:14px;line-height:1.6">These are registered, but either this recording isn’t linked to the song yet or no publisher is shown. Open them in your MLC account to confirm.</p>' + look.map(songRow).join('') + '</details>' : '') +
+      (ok.length ? '<details><summary>Registered and matched (' + ok.length + ')</summary>' + ok.map(songRow).join('') + '</details>' : '') +
+      ((res.incomplete || res.capped) ? '<p class="dim" style="font-size:13px;margin:14px 0 0">' + (res.capped ? 'We checked your first 100 songs. ' : '') + 'Public records may be missing some releases.</p>' : '');
+  }
+
+  function renderMlcMissing(msg) {
+    $('#mlc').innerHTML = '<p class="eyebrow"><span class="num">1</span>The MLC · checked for you</p><h2 class="display" style="font-size:24px;margin:4px 0 8px">Songwriter streaming royalties</h2><p class="muted" style="line-height:1.6;margin:0">' + esc(msg) + '</p><div class="acts noprint"><a class="btn" href="/register.html" data-prefill="1">Register my songs free</a><a class="btn2" href="https://portal.themlc.com/search" target="_blank" rel="noopener">Search The MLC yourself</a></div>';
+  }
+
+  function build(l) {
+    $('#start').hidden = true; $('#status').className = 'dim'; $('#status').textContent = 'Building your report. Checking every song at The MLC…';
+    CrownedChecker.runCheck(l).then(function (res) {
+      current.artist = res.artist || ''; current.link = l;
+      $('#title').textContent = (res.artist ? res.artist + '’s' : 'Your') + ' royalty report';
+      $('#sub').textContent = 'Checked ' + new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '. Work through the four places below, top to bottom.';
+      renderMlc(res); todo(res); show();
+    }, function (err) {
+      if (err && err.notFound) { current.artist = err.artist || ''; current.link = l; if (err.artist) $('#title').textContent = err.artist + '’s royalty report'; renderMlcMissing(err.message); todo(null); show(); return; }
+      $('#status').className = 'err'; $('#status').textContent = (err && err.message) || 'Something went wrong. Try again in a minute.'; $('#start').hidden = false; $('#link').value = l;
+    });
+  }
+  function show() { $('#status').textContent = ''; $('#report').hidden = false; if (window.crownedTrack) crownedTrack('report_view'); }
+
+  // Links to the free checklist carry this artist's songs over.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-prefill]'); if (!a) return;
+    try { sessionStorage.setItem('crowned_prefill', JSON.stringify({ artist: current.artist, link: current.link, songs: current.unmatched.map(function (x) { return { title: x.title, isrc: x.isrc, date: x.date || '' }; }) })); } catch (x) {}
+  });
+  $('#copyLink').addEventListener('click', function () {
+    var b = this, url = location.href;
+    function done() { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy link to this report'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () {}); else done();
+  });
+  $('#start').addEventListener('submit', function (e) { e.preventDefault(); var v = $('#link').value.trim(); history.replaceState(null, '', '/report.html?link=' + encodeURIComponent(v)); build(v); });
+
+  if (link) build(link); else $('#start').hidden = false;
+})();
+</script>
+<script src="/search.js"></script>
+</body>
+</html>
