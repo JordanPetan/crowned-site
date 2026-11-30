@@ -3,7 +3,7 @@
 //   ?id=ARTIST&mode=albums&offset=N  -> { artist, albums: [{ id, name, release_date }], next }
 //   ?mode=tracks&albums=ID,ID,...    -> { tracks: [{ album, id, name }] }     (up to 10 releases)
 //   ?mode=isrc&ids=ID,ID,...         -> { tracks: [{ id, isrc }] }            (up to 40 tracks)
-//   ?mode=search&q=NAME              -> { matches: [{ id, name }] }           (exact name matches only)
+//   ?mode=search&q=NAME              -> { matches: [{ id, name, followers }] } (exact name matches only)
 import { lookupArtist, listAlbums, albumTracks, trackIsrcs, searchArtist, MAX_IDS } from './spotify.js';
 
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {

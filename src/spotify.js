@@ -128,7 +128,8 @@ export async function searchArtist(name, env, fetchFn = fetch) {
   const d = await api(fetchFn, token, `/search?type=artist&limit=10&q=${encodeURIComponent(String(name).slice(0, 100))}`, false, null);
   const items = (d && d.artists && d.artists.items) || [];
   const exact = items.filter(a => norm(a.name) === norm(name));
-  return { matches: exact.map(a => ({ id: a.id, name: a.name })) };
+  // Keep Spotify's own ranking, plus follower counts when Spotify provides them, so the browser can pick the main profile.
+  return { matches: exact.map(a => ({ id: a.id, name: a.name, followers: (a.followers && a.followers.total) || 0 })) };
 }
 
 // ISRC codes for up to MAX_IDS tracks.
