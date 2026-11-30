@@ -3,6 +3,34 @@ import { onRequestPost as submit } from '../src/submit.js';
 import { onRequest as admin } from '../src/admin.js';
 import { onRequest as proxy } from '../src/credits-proxy.js';
 import { reportEmail, sendReportEmail } from '../src/email.js';
+import { onRequest as kitApi } from '../src/kit.js';
+import { summarize, changes } from '../src/monitor.js';
+
+test('kit: unlocks only after Stripe says paid, and only once', async () => {
+  const m = new Map(), store = { m, put: async (k, v) => m.set(k, v), get: async k => m.get(k) ?? null, delete: async k => m.delete(k), list: async () => ({ keys: [...m.keys()].map(name => ({ name })), list_complete: true }) };
+  const env = { SUBMISSIONS: store, STRIPE_SECRET_KEY: 'rk_test', STRIPE_PAYMENT_LINK: 'https://buy.stripe.com/x' };
+  const req = (path, body) => new Request('https://site.test' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  assert.equal((await (await kitApi({ request: req('/api/kit/config'), env })).json()).paymentLink, 'https://buy.stripe.com/x');
+  assert.equal((await kitApi({ request: req('/api/kit/claim', { session: 'nope' }), env })).status, 400);
+  const unpaid = async () => ({ ok: true, json: async () => ({ payment_status: 'unpaid', amount_total: 2000 }) });
+  assert.equal((await kitApi({ request: req('/api/kit/claim', { session: 'cs_test_abcdefghijkl' }), env }, unpaid)).status, 402);
+  let calls = 0; const paid = async () => { calls++; return { ok: true, json: async () => ({ payment_status: 'paid', amount_total: 2000, customer_details: { email: 'a@b.com' } }) }; };
+  const r1 = await (await kitApi({ request: req('/api/kit/claim', { session: 'cs_test_abcdefghijkl' }), env }, paid)).json();
+  assert.ok(r1.ok && /^[a-f0-9]{32}$/.test(r1.token)); assert.equal(r1.email, 'a@b.com');
+  const r2 = await (await kitApi({ request: req('/api/kit/claim', { session: 'cs_test_abcdefghijkl' }), env }, paid)).json();
+  assert.equal(r2.token, r1.token); assert.equal(calls, 1); // second claim reuses the kit without asking Stripe again
+  assert.equal((await kitApi({ request: req('/api/kit/me?k=' + r1.token), env })).status, 200);
+  assert.equal((await kitApi({ request: req('/api/kit/me?k=' + 'f'.repeat(32)), env })).status, 404);
+});
+
+test('monitor: reports newly registered and newly missing songs', () => {
+  const a = summarize([{ status: 'unmatched', isrc: 'A' }, { status: 'unmatched', isrc: 'B' }, { status: 'ok', isrc: 'C' }]);
+  const b = summarize([{ status: 'ok', isrc: 'A' }, { status: 'unmatched', isrc: 'B' }, { status: 'unmatched', isrc: 'D' }]);
+  assert.deepEqual(changes(null, a), []);
+  const lines = changes(a, b);
+  assert.match(lines[0], /1 song is now registered/); assert.match(lines[1], /1 song not found/);
+  assert.deepEqual(changes(b, b), []);
+});
 
 test('report email: link, escaping, and send paths', async () => {
   const e = reportEmail({ artist: 'Jane <b>', email: 'j@x.com', music_link: 'https://open.spotify.com/artist/abc' });
