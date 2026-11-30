@@ -32,6 +32,13 @@ test('classifies', () => {
   assert.match(C.classifyTrack(t, noPub).detail, /Jane Doe/);
   assert.equal(C.classifyTrack(t, unmatched).status, 'unmatched');
   assert.equal(C.classifyTrack(t, null).status, 'unmatched');
+  // Song registered (writers + song code) but this recording not linked: review, not "not found".
+  const songOnly = { match_status:'unmatched', mlc_song_code:'T30176', songwriters:[{name:' BAND',publishers:[{name:'BIG PUB'}]},{name:'A. WRITER',publishers:[]}] };
+  assert.equal(C.classifyTrack(t, songOnly).status, 'no_publisher');
+  assert.match(C.classifyTrack(t, songOnly).label, /recording not linked/);
+  // One co-writer with a publisher is enough: not flagged as "no publisher".
+  const partPub = { match_status:'matched', songwriters:[{name:'BAND',publishers:[{name:'BIG PUB'}]},{name:'A. WRITER',publishers:[]}] };
+  assert.equal(C.classifyTrack(t, partPub).status, 'ok');
 });
 
 test('full run with batch, paging, dedupe, sorting', async () => {
