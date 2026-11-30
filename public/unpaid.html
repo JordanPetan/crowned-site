@@ -147,7 +147,6 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
       return '<div class="fix"><h3>' + (i + 1) + '. ' + esc(f.t) + '</h3><p>' + f.why + '</p><ol>' + f.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
         (f.links.length ? '<div class="acts">' + f.links.map(function (l) { var ext = /^https?:/.test(l[1]); return '<a class="btn2" href="' + esc(l[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + (f.prefill && l[1] === '/register.html' ? ' data-prefill="1"' : '') + '>' + esc(l[0]) + '</a>'; }).join('') + '</div>' : '') + '</div>';
     }).join('');
-    html += '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Rather have us sort it out?</h2><p class="muted" style="line-height:1.6;margin:0 0 16px">We’ll go through each fix with you on a short call. $20 once, paid only after it’s fixed, and you keep 100% of your royalties.</p><a class="btn" href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Crowned: signed up but not getting paid') + '">Get help</a></div>';
     var plan = $('#plan'); plan.innerHTML = html; plan.hidden = false; plan.scrollIntoView({ behavior: 'smooth', block: 'start' });
     var pre = plan.querySelector('[data-prefill]');
     if (pre && auto && auto.unmatched && auto.unmatched.length) pre.addEventListener('click', function () {

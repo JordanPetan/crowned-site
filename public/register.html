@@ -348,14 +348,14 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
       '<p class="muted" style="font-size:17px;line-height:1.6">' + (allDone ? 'Next, make sure every song is registered and matched. Run the instant check, or ask us to verify it for you.' : steps.length + ' free sign-up' + (steps.length > 1 ? 's' : '') + ', in order. Each one opens in a new tab. Tap Copy to fill in answers.') + '</p>' +
       steps.join('') +
       '<div class="card"><h2 class="display" style="font-size:22px;margin:0 0 8px">After you sign up</h2><p class="muted" style="line-height:1.6;margin:0 0 16px">A few quick steps make sure the money actually reaches you, like finishing payment setup and telling your co-writers.</p><a class="btn2" href="/next.html">See what\u2019s next</a></div>' +
-      '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Rather have us do it with you?</h2>' +
-      '<p class="muted" style="line-height:1.6;margin:0 0 16px">We’ve got your info. We’ll get on a 30-minute call, sign you up together, register every song, and check back that it all matched. $20 once, paid after your songs are registered, and you keep 100% of your royalties.</p>' +
-      '<a class="btn" href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Crowned: help me register (' + d.artist_name + ')') + '">Book my call</a></div>' +
+      '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Watch your songs get matched</h2>' +
+      '<p class="muted" style="line-height:1.6;margin:0 0 16px">Matching usually takes 1 to 3 months after you register. Run your free instant check again then, and it shows which songs turned green.</p>' +
+      '<a class="btn" href="/check.html">Run the instant check</a></div>' +
       '<p class="dim" style="font-size:13px;margin-top:24px">Signing up with ASCAP, The MLC and SoundExchange is free. Crowned isn’t affiliated with any of them. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></p>';
     if (!allDone) {
-      html = html.replace('<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Rather have us',
+      html = html.replace('<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Watch your songs',
         '<div class="noprint" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px"><a class="btn2" id="emailMe" href="#">Email me this checklist</a><button type="button" class="btn2" onclick="window.print()">Print or save as PDF</button><button type="button" class="btn2" id="editAnswers">Edit my answers</button></div>' +
-        '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Rather have us');
+        '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Watch your songs');
     }
     var plan = document.getElementById('plan');
     plan.innerHTML = html; plan.hidden = false; document.getElementById('intake').hidden = true;

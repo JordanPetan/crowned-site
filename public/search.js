@@ -42,13 +42,13 @@
       keys: ['history', 'past checks', 'previous', 'already checked', 'old results', 'last check', 'saved results', 'my checks', 'compare', 'changes'] },
     { title: 'Share your results', url: '/check.html', desc: 'Get a link to your check that you can text to a bandmate or manager.',
       keys: ['share', 'send', 'link', 'text', 'bandmate', 'manager'] },
-    { title: 'Request a full manual check', url: '/#check', desc: 'Free. We check every place your money can hide and send your report within a week.',
+    { title: 'Get the free full report', url: '/#check', desc: 'Free. A report on every place your money can hide, sent to your email.',
       keys: ['manual', 'full check', 'report', 'free check', 'request', 'review', 'help me'] },
-    { title: 'Pricing: $20 once, no cut', url: '/#pricing', desc: 'The check is free. Full Recovery is $20 one time, paid only after your songs are registered. You keep 100% of your royalties.',
+    { title: 'Pricing: free, no cut', url: '/#pricing', desc: 'Crowned is free: the check, the report, the checklist and the guides. You keep 100% of your royalties.',
       keys: ['price', 'pricing', 'cost', 'costs', 'fee', 'fees', 'how much', 'pay', '$20', '20', 'cheap', 'free', 'commission', 'percentage', 'cut'] },
-    { title: 'Book a call with us', url: 'mailto:jordanpetan05@gmail.com?subject=Crowned%3A%20help%20me%20register', desc: 'We’ll sign you up together on a 30-minute call.',
+    { title: 'Contact us', url: 'mailto:jordanpetan05@gmail.com?subject=Question%20about%20Crowned', desc: 'Questions? Email us.',
       keys: ['call', 'book', 'appointment', 'talk', 'contact', 'help', 'support', 'email us', 'question', 'human'] },
-    { title: 'How it works', url: '/how-it-works.html', desc: 'Send a link, get your free report, and we sign you up and claim it.',
+    { title: 'How it works', url: '/how-it-works.html', desc: 'Send a link, see what’s missing, and register it yourself for free.',
       keys: ['how it works', 'how does it work', 'process', 'steps', 'what you do', 'explain'] },
     { title: 'Where your money is hiding', url: '/#where', desc: 'Publishing, streaming, digital radio, and session-player money each need their own sign-up.',
       keys: ['publishing', 'publisher', 'mechanical', 'mechanicals', 'streaming', 'digital radio', 'pandora', 'siriusxm', 'radio', 'session', 'session player', 'afm', 'sag-aftra', 'band', 'performance royalties', 'types of royalties'] },
@@ -187,7 +187,7 @@
     function item(e) { return '<a class="cs-r" href="' + esc(e.url) + '"><b>' + esc(e.title) + '</b><span>' + esc(e.desc) + '</span></a>'; }
     function render() {
       var r = search(input.value), html;
-      if (r.kind === 'empty') html = '<div class="cs-lbl">Popular</div>' + INDEX.filter(function (e) { return /^(Instant royalty check|Register your songs|Pricing|Book a call)/.test(e.title); }).map(item).join('');
+      if (r.kind === 'empty') html = '<div class="cs-lbl">Popular</div>' + INDEX.filter(function (e) { return /^(Instant royalty check|Register your songs|Pricing|Get the free full report)/.test(e.title); }).map(item).join('');
       else if (r.kind === 'match') html = '<div class="cs-lbl">' + (r.results.length === 1 ? 'Result' : 'Results') + '</div>' + r.results.map(item).join('');
       else if (r.kind === 'close') html = '<div class="cs-lbl">No exact match. Closest to “' + esc(input.value.trim()) + '”</div>' + r.results.map(item).join('');
       else html = '<div class="cs-none"><b style="color:#EDEDE8">No results found for “' + esc(input.value.trim()) + '”.</b><br>Try words like <i>register</i>, <i>pricing</i>, or <i>splits</i>, or <a href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Question about Crowned: ' + input.value.trim()) + '">ask us directly</a>.</div>';
