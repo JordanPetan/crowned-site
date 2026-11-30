@@ -3,6 +3,12 @@
   "name": "crowned",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  // Custom domain (bought Nov 29, 2026). The old workers.dev address stays on too.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "crownedmusic.com", "custom_domain": true },
+    { "pattern": "www.crownedmusic.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
