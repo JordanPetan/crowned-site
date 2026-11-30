@@ -6,6 +6,7 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Copy: homepage hero now says what Crowned does ("Crowned finds unclaimed royalties from your songs and registers them for you, for $20 once."); "unclaimed song money" -> "unclaimed royalties" in the 2027 banner; section title "4 places royalties go unclaimed"; step 3 "We register your songs".
 - Outreach: 8 ready-to-paste helpful Reddit comments (common royalty questions, no links) added to the growth plan doc.
 - Outreach: 4 ready-to-paste Reddit posts added to the growth plan doc (WATMM, musicmarketing, chicagomusic, Songwriting).
 - Outreach: 10 personal email drafts in Gmail to small Chicago artists with public booking emails (not sent; need a mailing address in the signature first).
