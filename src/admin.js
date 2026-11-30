@@ -54,7 +54,7 @@ export async function onRequest({ request, env }) {
     const when = new Date(d.received).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' });
     const details = d.form === 'registration'
       ? `<div>Legal name: ${esc(d.legal_name)}</div><div>Distributor: ${esc(d.distributor || 'not given')}</div><div>ASCAP/BMI: ${esc(d.pro)} · MLC: ${esc(d.mlc)} · SoundExchange: ${esc(d.soundexchange)}</div><pre>${esc(d.songs)}</pre>`
-      : `${d.source ? `<div class="dim">Came from: ${esc(d.source)}</div>` : ''}<div>Music: ${d.music_link ? `<a href="${esc(d.music_link)}" target="_blank" rel="noopener">${esc(d.music_link)}</a>` : ''}</div>`;
+      : `${d.source ? `<div class="dim">Came from: ${esc(d.source)}</div>` : ''}<div>Music: ${d.music_link ? `<a href="${esc(d.music_link)}" target="_blank" rel="noopener">${esc(d.music_link)}</a>` : ''}</div>${d.music_link ? `<div><a href="/report.html?link=${encodeURIComponent(d.music_link)}" target="_blank" rel="noopener">Open their report</a>${d.emailed ? ` <span class="dim">· Report email: ${esc(d.emailed)}</span>` : ''}</div>` : ''}`;
     return `<div class="c"><div class="top"><b>${esc(name)}</b><span class="tag ${d.form === 'registration' ? 'reg' : ''}">${d.form === 'registration' ? 'Registration' : 'Free check'}</span></div>
       <div class="dim">${esc(when)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></div>${details}
       <div class="upd">Send update: ${updates(d, url.origin).map(u => `<a href="${esc(u.href)}">${esc(u.label)}</a>`).join(' ')}</div>

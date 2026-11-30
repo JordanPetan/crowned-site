@@ -1,4 +1,5 @@
 import { count } from './events.js';
+import { sendReportEmail } from './email.js';
 // POST /api/submit: saves a signup (free check or registration) to Cloudflare KV (binding: SUBMISSIONS).
 // Works from plain HTML forms (redirects to /thanks.html) and from JavaScript (returns JSON).
 const FORMS = {
@@ -17,8 +18,9 @@ async function readBody(request) {
 export async function onRequestPost({ request, env }) {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
   let next = '/thanks.html'; // plain-form success page; free-check requests go straight to their report
+  let emailed; // free-check only: 'sent', 'off' or 'failed: ...'
   const reply = (ok, status = ok ? 200 : 400) => wantsJson
-    ? new Response(JSON.stringify({ ok }), { status, headers: { 'content-type': 'application/json' } })
+    ? new Response(JSON.stringify(emailed === undefined ? { ok } : { ok, emailed }), { status, headers: { 'content-type': 'application/json' } })
     : Response.redirect(new URL(ok ? next : '/#check', request.url).toString(), 303);
 
   let data;
@@ -35,6 +37,10 @@ export async function onRequestPost({ request, env }) {
   const key = `${form}:${entry.received}:${crypto.randomUUID().slice(0, 8)}`;
   await env.SUBMISSIONS.put(key, JSON.stringify(entry));
   await count(env.SUBMISSIONS, form === 'registration' ? 'register_submit' : 'signup').catch(() => {});
-  if (form === 'free-check' && /^https?:\/\//.test(entry.music_link)) next = '/report.html?link=' + encodeURIComponent(entry.music_link);
+  if (form === 'free-check' && /^https?:\/\//.test(entry.music_link)) {
+    next = '/report.html?link=' + encodeURIComponent(entry.music_link);
+    emailed = await sendReportEmail(entry, env);
+    if (emailed !== 'off') await env.SUBMISSIONS.put(key, JSON.stringify({ ...entry, emailed })).catch(() => {});
+  }
   return reply(true);
 }
