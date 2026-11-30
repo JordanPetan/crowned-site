@@ -219,8 +219,10 @@
         if (!name || !SPOTIFY_FN) throw appleFail;
         return getJson(fetchFn, SPOTIFY_FN + '?mode=search&q=' + encodeURIComponent(name)).then(function (d) {
           var m = (d && d.matches) || [];
-          if (m.length !== 1) throw appleFail;
-          return m[0].id;
+          if (!m.length) throw appleFail;
+          // Several profiles can share a name (duplicates, fan pages): take the most-followed, else Spotify's top result.
+          var best = m.reduce(function (a, b) { return (b.followers || 0) > (a.followers || 0) ? b : a; }, m[0]);
+          return best.id;
         });
       }).catch(function (e) { if (e && e.code === 429) throw e; throw appleFail; });
     } else {
