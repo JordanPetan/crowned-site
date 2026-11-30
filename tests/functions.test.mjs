@@ -9,10 +9,10 @@ function kv() { const m = new Map(); return { m,
   list: async () => ({ keys: [...m.keys()].map(name => ({ name })), list_complete: true }) }; }
 const form = (o, accept) => new Request('https://site.test/api/submit', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', ...(accept ? { accept } : {}) }, body: new URLSearchParams(o).toString() });
 
-test('free-check form saves and redirects to thanks', async () => {
+test('free-check form saves and redirects to the report', async () => {
   const store = kv();
   const r = await submit({ request: form({ 'form-name': 'free-check', artist: 'Janey', email: 'j@x.com', music_link: 'https://open.spotify.com/artist/x', extra: 'ignored' }), env: { SUBMISSIONS: store } });
-  assert.equal(r.status, 303); assert.equal(r.headers.get('location'), 'https://site.test/thanks.html');
+  assert.equal(r.status, 303); assert.equal(r.headers.get('location'), 'https://site.test/report.html?link=' + encodeURIComponent('https://open.spotify.com/artist/x'));
   const saved = JSON.parse(store.m.get(signups(store)[0]));
   assert.equal(saved.artist, 'Janey'); assert.equal(saved.extra, undefined);
 });
