@@ -1,10 +1,11 @@
 import { count } from './events.js';
 import { sendReportEmail } from './email.js';
+import { getKit, saveKit } from './kit.js';
 // POST /api/submit: saves a signup (free check or registration) to Cloudflare KV (binding: SUBMISSIONS).
 // Works from plain HTML forms (redirects to /thanks.html) and from JavaScript (returns JSON).
 const FORMS = {
   'free-check': ['artist', 'email', 'music_link', 'source'],
-  'registration': ['legal_name', 'artist_name', 'email', 'pro', 'mlc', 'soundexchange', 'distributor', 'songs', 'source'],
+  'registration': ['legal_name', 'artist_name', 'email', 'pro', 'mlc', 'soundexchange', 'distributor', 'songs', 'source', 'link', 'kit'],
 };
 const MAX_LEN = { songs: 20000, source: 120 };
 
@@ -37,6 +38,15 @@ export async function onRequestPost({ request, env }) {
   const key = `${form}:${entry.received}:${crypto.randomUUID().slice(0, 8)}`;
   await env.SUBMISSIONS.put(key, JSON.stringify(entry));
   await count(env.SUBMISSIONS, form === 'registration' ? 'register_submit' : 'signup').catch(() => {});
+  // Kit buyers: remember their artist link so the monthly re-check knows what to look at.
+  if (form === 'registration' && entry.kit) {
+    const kitRec = await getKit(env, entry.kit);
+    if (kitRec) {
+      if (/^https?:\/\//.test(entry.link)) kitRec.link = entry.link;
+      kitRec.artist = entry.artist_name || kitRec.artist; kitRec.email = kitRec.email || entry.email;
+      await saveKit(env, entry.kit, kitRec).catch(() => {});
+    }
+  }
   if (form === 'free-check' && /^https?:\/\//.test(entry.music_link)) {
     next = '/report.html?link=' + encodeURIComponent(entry.music_link);
     emailed = await sendReportEmail(entry, env);

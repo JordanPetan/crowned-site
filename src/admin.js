@@ -37,7 +37,8 @@ export async function onRequest({ request, env }) {
 
   const keys = []; let cursor;
   do { const page = await store.list({ cursor, limit: 1000 }); keys.push(...page.keys); cursor = page.list_complete ? null : page.cursor; } while (cursor && keys.length < 2000);
-  keys.splice(0, keys.length, ...keys.filter(k => !k.name.startsWith('stats:')));
+  const kitsSold = keys.filter(k => k.name.startsWith('kit:')).length;
+  keys.splice(0, keys.length, ...keys.filter(k => !k.name.startsWith('stats:') && !k.name.startsWith('kit')));
   keys.sort((a, b) => (a.name < b.name ? 1 : -1)); // keys contain the date; newest first
   const shown = keys.slice(0, 300);
   const rows = await Promise.all(shown.map(async k => ({ key: k.name, data: JSON.parse((await store.get(k.name)) || '{}') })));
@@ -66,6 +67,7 @@ export async function onRequest({ request, env }) {
   const funnel = [
     ['Homepage visits', 'home_view'], ['Instant check page visits', 'check_view'], ['Checks run', 'check_run'],
     ['Checks that found issues', 'check_found_issues'], ['Free report requests (from check)', 'report_request'], ['Full reports opened', 'report_view'],
+    ['Kit page views (not bought yet)', 'kit_view'], ['Clicked "Get the kit"', 'kit_buy_click'], ['Kits sold', 'kit_paid'],
     ['Clicked "Register"', 'register_click'], ['Free check signups (all forms)', 'signup'], ['Registration forms sent', 'register_submit'],
     ['Shares', 'share_click'],
   ];
@@ -76,7 +78,7 @@ export async function onRequest({ request, env }) {
 .c{background:#17181B;border:1px solid #2A2B2E;border-radius:14px;padding:16px;margin-top:12px;line-height:1.6;font-size:15px}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .dim{color:#9A9B94;font-size:14px}.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#2A2B2E}.tag.reg{background:#F2C14E;color:#101113}
 .upd{margin-top:10px;font-size:13px;color:#9A9B94}.upd a{margin-right:10px}pre{white-space:pre-wrap;background:#101113;border:1px solid #2A2B2E;border-radius:10px;padding:10px;font-size:13px}button{font:inherit;font-size:13px;color:#9A9B94;background:none;border:1px solid #3A3B3F;border-radius:99px;padding:5px 12px;margin-top:10px;cursor:pointer}</style></head>
-<body><div class="w"><h1 style="margin:8px 0 4px">Signups</h1><p class="dim">${keys.length} total${keys.length > shown.length ? `, showing newest ${shown.length}` : ''} · <a href="/admin?format=csv">Download spreadsheet (CSV)</a></p>
+<body><div class="w"><h1 style="margin:8px 0 4px">Signups</h1><p class="dim">${keys.length} total${keys.length > shown.length ? `, showing newest ${shown.length}` : ''} · Registration Kits sold: ${kitsSold} ·<a href="/admin?format=csv">Download spreadsheet (CSV)</a></p>
 ${statsHtml}
 ${rows.length ? rows.map(card).join('') : '<p class="dim">No signups yet. They’ll show up here.</p>'}</div></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });

@@ -3,7 +3,7 @@
 export const EVENTS = [
   'home_view', 'hero_check', 'check_view', 'check_run', 'check_found_issues', 'check_all_clear', 'check_not_found',
   'report_request', 'register_click', 'register_view', 'register_submit', 'how_view', 'share_click', 'signup',
-  'report_view',
+  'report_view', 'kit_view', 'kit_buy_click', 'kit_paid',
 ];
 
 export const statsKey = (d = new Date()) => 'stats:' + d.toISOString().slice(0, 10);
