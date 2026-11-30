@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin
 Disallow: /api/
-Sitemap: https://crowned.jordanpetan05.workers.dev/sitemap.xml
+Sitemap: https://crownedmusic.com/sitemap.xml

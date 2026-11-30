@@ -33,7 +33,9 @@
     if (host === 'music.apple.com' || /\.music\.apple\.com$/.test(host)) {
       var kind = ['artist', 'album', 'song'].filter(function (k) { return parts.indexOf(k) !== -1; })[0];
       if (!kind) return null;
-      return { platform: 'apple', kind: kind, id: parts[parts.length - 1], url: u.toString() };
+      var slug = null;
+      if (kind === 'artist') { var si = parts.indexOf('artist') + 1; if (parts[si] && !/^\d+$/.test(parts[si])) { try { slug = decodeURIComponent(parts[si]).replace(/-/g, ' ').trim(); } catch (e) { slug = parts[si].replace(/-/g, ' '); } } }
+      return { platform: 'apple', kind: kind, id: parts[parts.length - 1], url: u.toString(), slug: slug };
     }
     return null;
   }
@@ -207,11 +209,20 @@
     if (link.platform === 'spotify' && link.kind === 'artist') {
       getId = Promise.resolve(link.id);
     } else if (link.platform === 'apple') {
-      getId = getJson(fetchFn, API + '/lookup?url=' + encodeURIComponent(link.url)).then(function (d) {
-        var id = d && (d.spotify_id || (d.artist && d.artist.spotify_id));
-        if (!id) throw userError('We couldn\u2019t read that Apple Music link yet. Your Spotify artist link works best.');
-        return id;
-      }, function () { throw userError('We couldn\u2019t read that Apple Music link yet. Your Spotify artist link works best.'); });
+      // Apple Music artist links carry the artist's name; album/song links are looked up for theirs.
+      // We then find that exact name on Spotify. No exact match (or several) means we ask for the Spotify link.
+      var appleFail = userError('We couldn\u2019t match that Apple Music link to one artist. Paste your Spotify artist link instead.');
+      var getName = link.kind === 'artist' && link.slug
+        ? Promise.resolve(link.slug)
+        : getJson(fetchFn, API + '/lookup?url=' + encodeURIComponent(link.url)).then(function (d) { return d && d.artists && d.artists[0]; });
+      getId = getName.then(function (name) {
+        if (!name || !SPOTIFY_FN) throw appleFail;
+        return getJson(fetchFn, SPOTIFY_FN + '?mode=search&q=' + encodeURIComponent(name)).then(function (d) {
+          var m = (d && d.matches) || [];
+          if (m.length !== 1) throw appleFail;
+          return m[0].id;
+        });
+      }).catch(function (e) { if (e && e.code === 429) throw e; throw appleFail; });
     } else {
       return Promise.reject(userError('That\u2019s a Spotify ' + link.kind + ' link. Paste your artist page link instead, so we can check all your songs.'));
     }
