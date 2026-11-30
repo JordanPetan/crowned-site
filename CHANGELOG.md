@@ -6,6 +6,8 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Free report email: when someone asks for their report, Crowned emails them the link from reports@crownedmusic.com through Resend (free tier). Turns on when the RESEND_API_KEY secret is set; /admin shows each request's email status and an "Open their report" link; /api/health shows email_key.
+- Report: grammar fix in the to-do list ("fills it in" for one song).
 - Free full report is now automatic: new /report.html builds it instantly (MLC check of every song, plus personal steps and official lookup links for ASCAP/BMI, SoundExchange and the AFM & SAG-AFTRA Fund, and a to-do list). The homepage form and the email box on check results open it right away instead of promising a report "within a week". Removed the dollar-estimate promise (the report doesn't estimate amounts). New funnel count: "Full reports opened".
 - Fix: dashboard variables were wiped on each GitHub deploy (the credits key disappeared); wrangler now keeps them ("keep_vars": true). Key re-added as a Secret.
 - Setup: credits.fm API key added as the CREDITS_API_KEY secret (lookup limit 15 -> 300 a minute; /api/health shows credits_key: true). Site submitted to Google Search Console with its sitemap.

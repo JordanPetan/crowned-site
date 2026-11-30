@@ -19,5 +19,5 @@
   // Signups storage. Wrangler creates this KV namespace automatically on first deploy.
   "kv_namespaces": [{ "binding": "SUBMISSIONS" }],
   "observability": { "enabled": true }
-  // Secrets (set in the Cloudflare dashboard, not here): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, ADMIN_PASSWORD, CREDITS_API_KEY (optional, raises lookup limits)
+  // Secrets (set in the Cloudflare dashboard, not here): SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, ADMIN_PASSWORD, CREDITS_API_KEY (optional, raises lookup limits), RESEND_API_KEY (emails free-report links)
 }
