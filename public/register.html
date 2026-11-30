@@ -58,8 +58,33 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
 
 
 <main class="wrap" style="padding-bottom:96px">
-<div id="intake">
-<p class="step" style="margin:32px 0 12px">Free · about 10 minutes</p>
+<p id="gateMsg" class="dim" style="margin:48px 0 0;font-size:15px">Loading…</p>
+
+<div id="paywall" hidden>
+<p class="step" style="margin:32px 0 12px">Registration Kit · $20 once</p>
+<h1 class="display" style="font-size:clamp(34px,6vw,56px);line-height:1.05;letter-spacing:-1.5px;margin:0">Registering looks daunting. With us, it's easy.</h1>
+<p class="muted" style="font-size:18px;line-height:1.6">Signing up with The MLC, ASCAP or BMI, and SoundExchange is free, and you can do it yourself. The kit takes the guesswork out: we walk you through every step, with your songs already filled in.</p>
+<div class="card" style="border-color:#F2C14E">
+<p class="step" style="margin:0">What you get</p>
+<ul class="muted" style="margin:12px 0 0;padding-left:20px;line-height:1.8">
+<li><b style="color:#EDEDE8">Every sign-up, step by step:</b> only the ones you need, in the right order, with direct links.</li>
+<li><b style="color:#EDEDE8">Your songs filled in:</b> titles, writers, splits and ISRCs, ready to copy and paste.</li>
+<li><b style="color:#EDEDE8">Split sheets</b> for every co-written song, and a ready-to-send message for your co-writers.</li>
+<li><b style="color:#EDEDE8">Monthly re-checks:</b> we email you when your songs get matched, or if a new release isn't registered.</li>
+<li><b style="color:#EDEDE8">Yours to keep:</b> your kit link works forever, so you can come back anytime.</li>
+</ul>
+<div style="margin-top:20px"><a class="btn" id="buyBtn" href="#" data-track="kit_buy_click">Get the kit · $20</a></div>
+<p class="dim" style="font-size:13px;margin:12px 0 0">One-time payment, through Stripe's secure checkout. Not happy? Email us within 14 days for a full refund.</p>
+</div>
+<div class="card">
+<h2 class="display" style="font-size:22px;margin:0 0 8px">Why $20?</h2>
+<p class="muted" style="line-height:1.6;margin:0">Publishing companies charge $75 to $100 up front, up to 5x more, then keep 15 to 20% of your royalties for as long as you're with them. You pay $20 once, every account stays in your name, and you keep 100% of your royalties.</p>
+</div>
+<p class="dim" style="font-size:14px;line-height:1.6;margin-top:24px">Rather do it all yourself for free? Our guides cover every step: <a href="/guides/mlc-registration.html">The MLC</a>, <a href="/guides/soundexchange.html">SoundExchange</a> and <a href="/guides/publisher-share.html">the publisher share</a>. Already bought the kit? Open the link in your kit email.</p>
+</div>
+
+<div id="intake" hidden>
+<p class="step" style="margin:32px 0 12px">Your Registration Kit · about 30 minutes</p>
 <h1 class="display" style="font-size:clamp(34px,6vw,56px);line-height:1.05;letter-spacing:-1.5px;margin:0">Register your songs everywhere, without the headache.</h1>
 <p class="muted" style="font-size:18px;line-height:1.6">Tell us about your songs once. You'll get a personal checklist with direct links and every answer ready to copy and paste. Signing up with these organizations is always free.</p>
 
@@ -131,6 +156,27 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
 <script src="/checker.js"></script>
 <script>
 (function () {
+  // ---- Registration Kit access: a paid kit link (?k=, remembered on this device) unlocks the checklist ----
+  var KIT = '';
+  try { var qk = new URLSearchParams(location.search).get('k'); if (qk && /^[a-f0-9]{32}$/.test(qk)) localStorage.setItem('crowned_kit', qk); KIT = qk || localStorage.getItem('crowned_kit') || ''; } catch (x) {}
+  if (!/^[a-f0-9]{32}$/.test(KIT)) KIT = '';
+  function unlockKit() { document.getElementById('gateMsg').hidden = true; document.getElementById('paywall').hidden = true; document.getElementById('intake').hidden = false; }
+  function showPaywall() {
+    try { localStorage.removeItem('crowned_kit'); } catch (x) {}
+    KIT = '';
+    // Keep the songs from the check or report, so they're filled in after buying.
+    if (typeof prefill !== 'undefined' && prefill) { try { sessionStorage.setItem('crowned_prefill', JSON.stringify(prefill)); } catch (x) {} }
+    document.getElementById('gateMsg').hidden = true; document.getElementById('intake').hidden = true; document.getElementById('paywall').hidden = false;
+    if (window.crownedTrack) crownedTrack('kit_view');
+    var b = document.getElementById('buyBtn');
+    fetch('/api/kit/config').then(function (r) { return r.json(); }).then(function (c) {
+      if (c && c.paymentLink) b.href = c.paymentLink;
+      else { b.removeAttribute('href'); b.textContent = 'Coming soon'; b.style.opacity = '.6'; b.style.pointerEvents = 'none'; }
+    }, function () { b.removeAttribute('href'); b.textContent = 'Try again in a minute'; });
+  }
+  if (KIT) fetch('/api/kit/me?k=' + encodeURIComponent(KIT)).then(function (r) { if (r.ok) unlockKit(); else showPaywall(); }, showPaywall);
+  else setTimeout(showPaywall, 0);
+
   var songsEl = document.getElementById('songs');
   var tpl = document.getElementById('songTpl');
   function $(s, el) { return (el || document).querySelector(s); }
@@ -287,7 +333,8 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
     errEl.textContent = err; if (err) return;
     var btn = document.getElementById('submitBtn'); btn.disabled = true; btn.textContent = 'Building your checklist…';
     var body = new URLSearchParams({ 'form-name': 'registration', legal_name: d.legal_name, artist_name: d.artist_name, email: d.email,
-      pro: d.pro, mlc: d.mlc, soundexchange: d.soundexchange, distributor: d.distributor, songs: songsText(d), source: window.crownedSource ? crownedSource() : '' });
+      pro: d.pro, mlc: d.mlc, soundexchange: d.soundexchange, distributor: d.distributor, songs: songsText(d), source: window.crownedSource ? crownedSource() : '',
+      kit: KIT, link: ($('#autolink').value || '').trim() });
     fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' }, body: body.toString() })
       .catch(function () {}) // show the checklist either way
       .then(function () { showPlan(d); });
@@ -349,7 +396,7 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
       steps.join('') +
       '<div class="card"><h2 class="display" style="font-size:22px;margin:0 0 8px">After you sign up</h2><p class="muted" style="line-height:1.6;margin:0 0 16px">A few quick steps make sure the money actually reaches you, like finishing payment setup and telling your co-writers.</p><a class="btn2" href="/next.html">See what\u2019s next</a></div>' +
       '<div class="card" style="border-color:#F2C14E"><h2 class="display" style="font-size:22px;margin:0 0 8px">Watch your songs get matched</h2>' +
-      '<p class="muted" style="line-height:1.6;margin:0 0 16px">Matching usually takes 1 to 3 months after you register. Run your free instant check again then, and it shows which songs turned green.</p>' +
+      '<p class="muted" style="line-height:1.6;margin:0 0 16px">Matching usually takes 1 to 3 months after you register. ' + (($('#autolink').value || '').trim() ? 'We’ll re-check your songs every month and email you when they turn green, or if a new release needs registering.' : 'Add your Spotify artist link at the top of your answers so we can re-check your songs every month and email you as they turn green.') + '</p>' +
       '<a class="btn" href="/check.html">Run the instant check</a></div>' +
       '<p class="dim" style="font-size:13px;margin-top:24px">Signing up with ASCAP, The MLC and SoundExchange is free. Crowned isn’t affiliated with any of them. <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></p>';
     if (!allDone) {

@@ -212,7 +212,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
   var lines = shared.map(function (s) { return '• ' + s.title + (s.isrc ? ' (ISRC ' + s.isrc + ')' : '') + ': ' + s.writers.map(function (w) { return w.name + ' ' + w.pct + '%'; }).join(', '); });
   var msg = 'Hey! I just registered our song' + (shared.length === 1 ? '' : 's') + ' so we both get paid:\n' +
     (lines.length ? lines.join('\n') : '• [song title]: [your name] [your %], [my name] [my %]') +
-    '\n\nCan you register your share with the same splits in your ASCAP or BMI account and at The MLC? If they don’t match, payments can get held up. This free checklist makes it easy: ' + location.origin + '/register.html' + (me ? '\n\n- ' + me : '');
+    '\n\nCan you register your share with the same splits in your ASCAP or BMI account and at The MLC? If they don’t match, payments can get held up. This free guide shows how: ' + location.origin + '/guides/mlc-registration.html' + (me ? '\n\n- ' + me : '');
   $('#coMsg').textContent = msg;
   function copy(v, btn, label) {
     function ok() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1500); }

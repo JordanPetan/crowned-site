@@ -6,7 +6,7 @@
   var INDEX = [
     { title: 'Instant royalty check', url: '/check.html', desc: 'Paste your Spotify artist link and see which songs may have unclaimed money.',
       keys: ['check', 'instant check', 'scan', 'audit', 'look up', 'lookup', 'find money', 'unclaimed', 'royalties', 'my songs', 'spotify link', 'results', 'missing money', 'owed', 'black box'] },
-    { title: 'Register your songs (free checklist)', url: '/register.html', desc: 'Get a personal, copy-and-paste checklist for every place you need to sign up.',
+    { title: 'Registration Kit ($20)', url: '/register.html', desc: 'Every sign-up step by step, your songs filled in, split sheets and monthly re-checks.',
       keys: ['register', 'registration', 'sign up', 'signup', 'join', 'checklist', 'steps', 'how to register', 'setup', 'set up', 'mlc', 'ascap', 'bmi', 'soundexchange', 'pro'] },
     { title: 'Fill in your songs from Spotify', url: '/register.html#autolink', desc: 'Paste your Spotify link on the registration page and your songs are added for you.',
       keys: ['autofill', 'auto fill', 'import', 'import songs', 'add songs', 'fill in', 'spotify', 'song list', 'catalog'] },
@@ -44,7 +44,7 @@
       keys: ['share', 'send', 'link', 'text', 'bandmate', 'manager'] },
     { title: 'Get the free full report', url: '/report.html', desc: 'Free, in about a minute. Every place your money can hide, with direct links and a to-do list.',
       keys: ['manual', 'full check', 'report', 'free check', 'request', 'review', 'help me'] },
-    { title: 'Pricing: free, no cut', url: '/#pricing', desc: 'Crowned is free: the check, the report, the checklist and the guides. You keep 100% of your royalties.',
+    { title: 'Pricing: free check, $20 kit, no cut', url: '/#pricing', desc: 'The check, report and guides are free. The Registration Kit is $20 once. You keep 100% of your royalties.',
       keys: ['price', 'pricing', 'cost', 'costs', 'fee', 'fees', 'how much', 'pay', '$20', '20', 'cheap', 'free', 'commission', 'percentage', 'cut'] },
     { title: 'Contact us', url: 'mailto:jordanpetan05@gmail.com?subject=Question%20about%20Crowned', desc: 'Questions? Email us.',
       keys: ['call', 'book', 'appointment', 'talk', 'contact', 'help', 'support', 'email us', 'question', 'human'] },
@@ -187,7 +187,7 @@
     function item(e) { return '<a class="cs-r" href="' + esc(e.url) + '"><b>' + esc(e.title) + '</b><span>' + esc(e.desc) + '</span></a>'; }
     function render() {
       var r = search(input.value), html;
-      if (r.kind === 'empty') html = '<div class="cs-lbl">Popular</div>' + INDEX.filter(function (e) { return /^(Instant royalty check|Register your songs|Pricing|Get the free full report)/.test(e.title); }).map(item).join('');
+      if (r.kind === 'empty') html = '<div class="cs-lbl">Popular</div>' + INDEX.filter(function (e) { return /^(Instant royalty check|Registration Kit|Pricing|Get the free full report)/.test(e.title); }).map(item).join('');
       else if (r.kind === 'match') html = '<div class="cs-lbl">' + (r.results.length === 1 ? 'Result' : 'Results') + '</div>' + r.results.map(item).join('');
       else if (r.kind === 'close') html = '<div class="cs-lbl">No exact match. Closest to “' + esc(input.value.trim()) + '”</div>' + r.results.map(item).join('');
       else html = '<div class="cs-none"><b style="color:#EDEDE8">No results found for “' + esc(input.value.trim()) + '”.</b><br>Try words like <i>register</i>, <i>pricing</i>, or <i>splits</i>, or <a href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Question about Crowned: ' + input.value.trim()) + '">ask us directly</a>.</div>';

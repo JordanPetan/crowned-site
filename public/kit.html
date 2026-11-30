@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Registration Kit | Crowned</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101113">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
+a{color:#F2C14E}
+.btn{display:inline-block;background:#F2C14E;color:#101113;text-decoration:none;font-weight:600;font-size:17px;padding:14px 24px;border-radius:999px}
+</style>
+</head>
+<body>
+<main style="max-width:600px;margin:0 auto;padding:110px 24px;text-align:center">
+<p style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;margin:0 0 48px">crown<span style="color:#F2C14E">ed</span></p>
+<h1 id="h" style="font-family:'Space Grotesk',sans-serif;font-size:42px;letter-spacing:-1px;margin:0">Unlocking your kit…</h1>
+<p id="msg" style="font-size:18px;line-height:1.6;color:#B9BAB3;margin:20px 0 32px">Confirming your payment with Stripe. This takes a few seconds.</p>
+<p id="act"></p>
+</main>
+<script src="/crowned.js"></script>
+<script>
+(function () {
+  var h = document.getElementById('h'), msg = document.getElementById('msg'), act = document.getElementById('act');
+  var session = new URLSearchParams(location.search).get('session_id') || '';
+  function fail(title, text) { h.textContent = title; msg.textContent = text; act.innerHTML = '<a class="btn" href="mailto:jordanpetan05@gmail.com?subject=' + encodeURIComponent('Crowned kit: payment ' + session.slice(-8)) + '">Email us</a>'; }
+  if (!session) { fail('Nothing to unlock here', 'This page opens after you buy the Registration Kit. If you already paid, open the link in your kit email.'); return; }
+  function claim(tries) {
+    fetch('/api/kit/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session: session }) })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.d && res.d.ok && res.d.token) {
+          try { localStorage.setItem('crowned_kit', res.d.token); } catch (x) {}
+          h.textContent = 'You’re all set.';
+          msg.textContent = 'Your kit is unlocked' + (res.d.email ? ', and we emailed the link to ' + res.d.email : '') + '. Opening it now…';
+          act.innerHTML = '<a class="btn" href="/register.html?k=' + res.d.token + '">Open my kit</a>';
+          setTimeout(function () { location.href = '/register.html?k=' + res.d.token; }, 1500);
+        } else if (res.status === 402 && tries < 4) { setTimeout(function () { claim(tries + 1); }, 2500); } // payment may still be settling
+        else if (res.status === 402) fail('Payment not confirmed yet', 'Stripe hasn’t confirmed this payment. If you were charged, email us and we’ll unlock your kit right away.');
+        else fail('Something went wrong', 'We couldn’t unlock your kit automatically. Email us and we’ll sort it out.');
+      }, function () { fail('Something went wrong', 'We couldn’t reach the server. Refresh this page to try again.'); });
+  }
+  claim(0);
+})();
+</script>
+</body>
+</html>
