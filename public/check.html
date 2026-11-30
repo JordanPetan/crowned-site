@@ -107,7 +107,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
     t = setInterval(function () { i = Math.min(i + 1, msgs.length - 1); status.textContent = msgs[i]; }, 3500);
     CrownedChecker.runCheck(input.value).then(render, function (err) {
       status.className = 'err'; status.textContent = err.message;
-      if (err.notFound) { if (window.crownedTrack) crownedTrack('check_not_found'); savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message); out.innerHTML = leadCard(err.artist || '', input.value.trim(), 'Get your free full report') + fixCard(0); out.hidden = false; wireLead(out); }
+      if (err.notFound) { if (window.crownedTrack) crownedTrack('check_not_found'); savePrefill({ artist: err.artist || '', link: input.value.trim(), songs: [] }); status.className = ''; status.innerHTML = esc(err.message) + '<br><a class="btn" style="margin-top:16px" href="/register.html" data-track="register_click">Register my songs</a>'; out.innerHTML = leadCard(err.artist || '', input.value.trim(), 'Or get a free full report by email'); out.hidden = false; wireLead(out); }
     }).then(function () { clearInterval(t); btn.disabled = false; });
   });
 
@@ -175,14 +175,6 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
     setTimeout(function () { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }, 0);
   }
 
-  // The two ways to fix unregistered songs: with us ($20, on a call) or yourself (free checklist).
-  function fixCard(n) {
-    return '<div class="card" style="border-color:#F2C14E;margin-bottom:32px"><p class="display" style="font-size:22px;margin:0 0 8px">Two ways to register ' + (n ? (n === 1 ? 'this song' : 'these ' + n + ' songs') : 'your songs') + '</p>' +
-      '<p class="muted" style="margin:0 0 16px;line-height:1.6"><b style="color:#EDEDE8">With us, $20 once:</b> a 30-minute call where we sign you up and register every song together, all in your name. You pay only after it’s done, and keep 100% of your royalties.<br><b style="color:#EDEDE8">Yourself, free:</b> a step-by-step checklist with every answer ready to copy and paste.</p>' +
-      '<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="/help.html" data-track="help_click">Book a $20 call</a>' +
-      '<a class="btn2" href="/register.html" data-track="register_click" style="display:inline-block;font-size:16px;font-weight:600;border:1px solid #3A3B3F;border-radius:999px;padding:14px 22px;text-decoration:none">Do it myself, free</a></div></div>';
-  }
-
   // One-field request for the free full report (artist name and link are already known).
   function leadCard(artist, link, title) {
     return '<form class="card lead-form" style="margin:24px 0" data-artist="' + esc(artist) + '" data-link="' + esc(link) + '">' +
@@ -209,7 +201,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
     status.textContent = '';
     var c = r.counts, total = r.rows.length, flagged = c.unmatched;
     var head = flagged
-      ? flagged + ' of ' + total + ' songs weren’t found at the MLC.'
+      ? flagged + ' of ' + total + ' songs ' + (flagged === 1 ? 'wasn’t' : 'weren’t') + ' found at the MLC.'
       : 'All ' + total + ' songs we found are registered at the MLC.';
     var html = '<h2 class="display" style="font-size:36px;letter-spacing:-1px;margin:0">' + esc(r.artist || 'Your results') + '</h2>' +
       '<p class="muted" style="font-size:18px;margin:8px 0 0">' + esc(head) + '</p>' +
@@ -220,8 +212,10 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
       '<p class="dim" style="font-size:14px;line-height:1.6;margin:0 0 24px">Results come from public MLC data, so treat them as leads, not proof. Your free full report confirms each song.</p>';
     if (window.crownedTrack) crownedTrack(flagged ? 'check_found_issues' : 'check_all_clear');
     if (flagged) {
-      html += fixCard(flagged);
-      html += leadCard(r.artist || '', input.value.trim(), 'Not sure yet? Get the full report free');
+      html += '<div class="card" style="border-color:#F2C14E;margin-bottom:32px"><p class="display" style="font-size:22px;margin:0 0 8px">Want us to fix it?</p>' +
+        '<p class="muted" style="margin:0 0 16px;line-height:1.6">We’ll register every song, check the places this tool can’t see, and help you claim what’s waiting. $20 once, paid only after your songs are registered, and you keep 100% of your royalties.</p>' +
+        '<a class="btn" href="/register.html" id="fixBtn" data-track="register_click">Register ' + (flagged === 1 ? 'this song' : 'these ' + flagged + ' songs') + '</a></div>';
+      html += leadCard(r.artist || '', input.value.trim(), 'Not ready? Get the full report free');
     } else {
       html += leadCard(r.artist || '', input.value.trim(), 'The MLC looks good. Check the other three?');
     }
