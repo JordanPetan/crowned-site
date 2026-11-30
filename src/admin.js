@@ -65,7 +65,7 @@ export async function onRequest({ request, env }) {
   const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '\u2013');
   const funnel = [
     ['Homepage visits', 'home_view'], ['Instant check page visits', 'check_view'], ['Checks run', 'check_run'],
-    ['Checks that found issues', 'check_found_issues'], ['Free report requests (from check)', 'report_request'],
+    ['Checks that found issues', 'check_found_issues'], ['Free report requests (from check)', 'report_request'], ['Full reports opened', 'report_view'],
     ['Clicked "Register"', 'register_click'], ['Free check signups (all forms)', 'signup'], ['Registration forms sent', 'register_submit'],
     ['Shares', 'share_click'],
   ];
