@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-01",
   // Custom domain (bought Nov 29, 2026). The old workers.dev address stays on too.
   "workers_dev": true,
+  // Keep variables added in the Cloudflare dashboard when GitHub deploys (otherwise they're wiped).
+  "keep_vars": true,
   "routes": [
     { "pattern": "crownedmusic.com", "custom_domain": true },
     { "pattern": "www.crownedmusic.com", "custom_domain": true }

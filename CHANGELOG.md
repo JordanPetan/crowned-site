@@ -6,6 +6,7 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Fix: dashboard variables were wiped on each GitHub deploy (the credits key disappeared); wrangler now keeps them ("keep_vars": true).
 - Setup: credits.fm API key added as the CREDITS_API_KEY secret (lookup limit 15 -> 300 a minute; /api/health shows credits_key: true). Site submitted to Google Search Console with its sitemap.
 - Fix: the floating "Check my songs free" button on phones showed in a plain serif font; the homepage now sets its font page-wide. Full test pass done on crownedmusic.com: all pages load, Spotify and Apple Music checks, error messages, free report form, DIY checklist, not-getting-paid tool, split sheet, site search, redirects, phone layout.
 - Domain: crownedmusic.com is live (bought on Cloudflare, connected as a Worker custom domain). Canonical links, share previews, sitemap and robots point to it; the old workers.dev address and www redirect there (API calls still work on every address).
