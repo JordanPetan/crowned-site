@@ -6,6 +6,11 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-11-29
+- Checker accuracy: a song now counts as registered when the MLC data has its writers or song code, even if this recording isn't linked yet (was wrongly "not registered"; e.g. Radiohead showed 64/100 "need attention"). "No publisher" only when no writer has one. Those cases moved to a "registered, worth a quick look" bucket that no longer counts as needing attention. Softer, honest wording on results and the not-found message.
+- Product: new /help.html, a real way to book the $20 "register with us" call (was only a mailto at the bottom of the DIY checklist). Results now offer two clear choices: "Book a $20 call" or "Do it myself, free". Homepage pricing explains the call and links to both; register.html is labeled as the free do-it-yourself path; How it works step 1 no longer describes the DIY form.
+- Backend: "help" form type saved to KV, shown on /admin as "$20 call request"; new funnel counts (help_click, help_view, help_request).
+- Check page: removed the "Get a full manual check" header link. The free full report itself is unchanged.
+- Fix: page-view counts now work on the clean URLs Cloudflare serves (/check, /register), so check-page visits get counted.
 - Copy: homepage hero now says what Crowned does ("Crowned finds unclaimed royalties from your songs and registers them for you, for $20 once."); "unclaimed song money" -> "unclaimed royalties" in the 2027 banner; section title "4 places royalties go unclaimed"; step 3 "We register your songs".
 - Outreach: 8 ready-to-paste helpful Reddit comments (common royalty questions, no links) added to the growth plan doc.
 - Outreach: 4 ready-to-paste Reddit posts added to the growth plan doc (WATMM, musicmarketing, chicagomusic, Songwriting).
