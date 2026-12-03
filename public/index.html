@@ -15,195 +15,168 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#101113">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 <style>
-body{margin:0;background:#101113;font-family:Inter,system-ui,sans-serif}
-a{color:#F2C14E}a:hover{color:#FFD97A}
-input:focus{outline:2px solid #F2C14E;outline-offset:1px}
-
 [hidden]{display:none!important}
-.hero-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;max-width:640px}
-.hero-form input{flex:1 1 300px;font:inherit;font-size:17px;color:#EDEDE8;background:#17181B;border:1px solid #3A3B3F;border-radius:999px;padding:17px 22px;min-width:0}
-.hero-form button{font:inherit;font-size:18px;font-weight:600;color:#101113;background:#F2C14E;border:0;border-radius:999px;padding:17px 30px;cursor:pointer;flex:0 0 auto}
-.hero-form button:hover{background:#FFD97A}
-.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:14px;color:#9A9B94;padding:0;list-style:none}
-.trust li::before{content:'\2713';color:#5FD38D;margin-right:6px;font-weight:700}
-.sticky-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:none}
-.sticky-cta a{display:block;text-align:center;background:#F2C14E;color:#101113;font-weight:600;font-size:17px;padding:16px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-@media(max-width:700px){.sticky-cta.on{display:block}footer{padding-bottom:84px}.navlink{display:none}.hero-form button{flex:1 1 100%}}
-html{scroll-behavior:smooth}
-.rv .r{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
-.rv .r.in{opacity:1;transform:none}
-.card{transition:border-color .3s,transform .3s}
-.card:hover{border-color:#3A3B3F!important;transform:translateY(-2px)}
-@media (max-width:430px){.site-head nav a[href="/check.html"]{display:none}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv .r{opacity:1;transform:none;transition:none}.card,.card:hover{transition:none;transform:none}}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:8px}
+.navlink{color:var(--muted)!important;text-decoration:none;font-size:15px;padding:10px 12px}.navlink:hover{color:var(--text)!important}
+.nav .cta{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;font-size:15px;text-decoration:none}
+.pill-link{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text)!important;text-decoration:none}
+.pill-link b{color:var(--gold);font-weight:600}
+.hero{position:relative;overflow-x:clip;text-align:center;padding:clamp(56px,10vw,120px) 0 0}
+.hero h1{margin:24px auto 0;font-size:clamp(50px,9.4vw,116px);line-height:.96;max-width:10ch}
+.hero .sub{margin:24px auto 0;font-size:clamp(18px,2.1vw,21px);line-height:1.45;color:var(--muted);max-width:40ch}
+.hero-form{display:flex;gap:8px;max-width:540px;margin:36px auto 0;padding:6px;border-radius:999px}
+.hero-form input{flex:1 1 auto;min-width:0;min-height:50px;padding:0 20px;font:17px var(--body);color:var(--text);background:transparent;border:0;outline:none}
+.hero-form button{flex:0 0 auto;min-height:50px;padding:0 26px;font:600 16px var(--body);cursor:pointer}
+.hero-form:focus-within{border-color:rgba(233,200,115,.6)}
+.trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--dim)}
+.trust li::before{content:'\2713';color:#5fd38d;margin-right:6px;font-weight:700}
+.glow{position:absolute;left:50%;width:1200px;height:760px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(217,173,79,.38),rgba(217,173,79,.07) 55%,rgba(0,0,0,0) 75%);pointer-events:none;z-index:-1}
+.stage{max-width:760px;margin:clamp(56px,8vw,88px) auto 0;perspective:1600px}
+.report{transform:rotateX(16deg);transform-origin:50% 100%;text-align:left;padding:clamp(16px,2.4vw,28px);border-radius:28px;background:linear-gradient(180deg,rgba(44,44,46,.92),rgba(22,22,24,.96));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 60px 120px -30px rgba(0,0,0,.9),0 0 90px -20px rgba(217,173,79,.4);transition:transform 1.2s var(--ease)}
+.stage:hover .report{transform:rotateX(6deg)}
+.report-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 4px 16px}
+.report-top b{font:700 20px var(--display);letter-spacing:-.02em}
+.report-top span{font-size:13px;font-weight:600;color:var(--warn)}
+.songs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.song{padding:14px;background:rgba(255,255,255,.05);border-radius:18px}
+.art{aspect-ratio:1;border-radius:10px;margin-bottom:12px}
+.song p{margin:0 0 6px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:13px;font-weight:600}.st.u{color:var(--warn)}.st.p{color:var(--ok)}
+.tiles{display:grid;gap:clamp(14px,2vw,20px)}
+.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{padding:clamp(28px,4vw,48px)}
+.step{display:flex;align-items:center;gap:18px;padding:30px 28px}
+.step .n{font:800 44px/1 var(--display);letter-spacing:-.05em;width:30px}
+.step b{font:600 20px var(--display);letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:16px;font-weight:600}
+.big{font:800 clamp(84px,12vw,132px)/.9 var(--display);letter-spacing:-.065em}
+.sec-title{margin:0;font-size:clamp(28px,3.4vw,40px);line-height:1.1}
+.final{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.final form{display:grid;gap:10px}
+.final input{min-height:52px;padding:0 18px!important;font-size:16px!important;width:100%;box-sizing:border-box}
+.final button{width:100%}
+.final button{min-height:54px;font:600 17px var(--body);cursor:pointer}
+.sticky-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:none}
+.sticky-cta a{display:block;text-align:center;font-size:17px;padding:16px;text-decoration:none}
+footer .w{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;padding-top:28px;padding-bottom:40px;font-size:13px;line-height:1.6;color:var(--dim)}
+footer a{color:var(--muted)!important;text-decoration:none}footer a:hover{color:var(--text)!important}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+@media (max-width:900px){.t2,.final{grid-template-columns:1fr}.step{padding:26px 22px;gap:14px}.step b{font-size:18px}}
+@media (max-width:720px){.t3{grid-template-columns:1fr}.songs{grid-template-columns:repeat(2,minmax(0,1fr))}.art{aspect-ratio:16/10}}
+@media (max-width:640px){.navlink{display:none}.hero-form{flex-direction:column;border-radius:26px!important;padding:8px}.hero-form button{width:100%}.sticky-cta.on{display:block}footer .w{padding-bottom:96px}.report{transform:rotateX(10deg)}.step{padding:22px 24px}}
+@media (max-width:380px){.nav .cta{display:none}}
 </style>
-<script>if('IntersectionObserver' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('rv');</script>
 </head>
 <body>
-<div style="font-family: Inter, system-ui, sans-serif; color: #EDEDE8; background: #101113; min-height: 100vh">
 
-<header class="site-head" style="max-width: 1160px; margin: 0 auto; padding: 24px 24px; display: flex; flex-wrap: nowrap; gap: 16px; align-items: center; justify-content: space-between">
-<div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.5px">crown<span style="color: #F2C14E">ed</span></div>
-<nav style="display: flex; flex-wrap: nowrap; gap: 20px; align-items: center; font-size: 15px">
-<a href="/how-it-works.html" class="navlink" style="color: #B9BAB3; text-decoration: none">How it works</a>
-<a href="#pricing" class="navlink" style="color: #B9BAB3; text-decoration: none">Pricing</a>
-<a href="#faq" class="navlink" style="color: #B9BAB3; text-decoration: none">FAQ</a>
-<a href="/check.html" style="background: #F2C14E; color: #101113; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 999px">Check free</a>
+<header class="site-head w" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<a href="/" class="logo" aria-label="Crowned home"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 14 L1 3 L6.5 8 L11 1 L15.5 8 L21 3 L20 14 Z" fill="#e9c873"></path></svg>Crowned</a>
+<nav class="nav">
+<a href="/how-it-works.html" class="navlink">How it works</a>
+<a href="#pricing" class="navlink">Pricing</a>
+<a href="/check.html" class="cta btn" data-track="hero_check">Check free</a>
 </nav>
 </header>
 
-<section style="max-width: 1160px; margin: 0 auto; padding: 64px 24px 72px">
-<h1 class="r" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(44px, 7vw, 88px); line-height: 1.0; letter-spacing: -2px; max-width: 900px">Your Music. Your Money. Go Get It.</h1>
-<p class="r" style="margin: 24px 0 0; font-size: 20px; line-height: 1.5; color: #B9BAB3; max-width: 560px">Crowned finds unclaimed royalties from your songs, free, and makes claiming them easy.</p>
-<form class="hero-form r" action="/check.html" method="get" id="heroForm">
+<main>
+<section class="hero w">
+<div class="glow" style="top:420px"></div>
+<a class="pill-link glass r" href="/how-it-works.html#deadline"><b>2027</b> Unclaimed royalties go to big publishers <span aria-hidden="true">&rsaquo;</span></a>
+<h1 class="r">Find your missing <span class="gold-text">royalties.</span></h1>
+<p class="sub r">Paste your Spotify link. See what you're owed.</p>
+<form class="hero-form glass r" action="/check.html" method="get" id="heroForm">
 <label for="hero-link" style="position:absolute;left:-9999px">Your Spotify or Apple Music artist link</label>
-<input id="hero-link" name="link" type="url" inputmode="url" required placeholder="Paste your Spotify artist link">
-<button type="submit" data-track="hero_check">Check my songs free</button>
+<input class="bare" id="hero-link" name="link" type="url" inputmode="url" required placeholder="Paste your Spotify artist link">
+<button type="submit" data-track="hero_check">Check free</button>
 </form>
-<ul class="trust r">
-<li>Free</li>
-<li>About a minute</li>
-<li>No cut, ever</li>
-</ul>
-</section>
+<ul class="trust r"><li>Free</li><li>About a minute</li><li>No cut, ever</li></ul>
 
-<section id="deadline" style="background: linear-gradient(180deg, #101113 0%, #17181B 18%, #17181B 82%, #101113 100%)">
-<div style="max-width: 1160px; margin: 0 auto; padding: 28px 24px">
-<p class="r" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.3">Starting in 2027, unclaimed royalties get paid out to the major publishers. <a href="/how-it-works.html#deadline" style="font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; white-space: nowrap">Why?</a></p>
+<div class="stage r" role="img" aria-label="Example report: four songs, three with unclaimed royalties and one paid">
+<div class="report" aria-hidden="true">
+<div class="report-top"><b>Your songs</b><span>3 unclaimed</span></div>
+<div class="songs">
+<div class="song"><div class="art" style="background:linear-gradient(135deg,#ffcf6b,#e8336d)"></div><p>Song one</p><span class="st u">&#9679; Unclaimed</span></div>
+<div class="song"><div class="art" style="background:linear-gradient(135deg,#5ac8fa,#7b2ff7)"></div><p>Song two</p><span class="st u">&#9679; Unclaimed</span></div>
+<div class="song"><div class="art" style="background:linear-gradient(135deg,#6ee08a,#0a84ff)"></div><p>Song three</p><span class="st p">&#9679; Paid</span></div>
+<div class="song"><div class="art" style="background:linear-gradient(135deg,#ff9f5a,#b8862a)"></div><p>Song four</p><span class="st u">&#9679; Unclaimed</span></div>
 </div>
-</section>
-
-<section id="where" style="max-width: 1160px; margin: 0 auto; padding: 80px 24px">
-<h2 class="r" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -1px">4 places royalties go unclaimed</h2>
-<p class="r" style="margin: 12px 0 32px; font-size: 17px; color: #B9BAB3">Each one needs its own sign-up.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 16px">
-<div class="r card" style="flex: 1 1 220px; background: #17181B; border: 1px solid #2A2B2E; border-radius: 16px; padding: 22px">
-<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Publisher share</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #B9BAB3">Half of your performance pay, if you're writer-only at ASCAP.</p>
-</div>
-<div class="r card" style="flex: 1 1 220px; background: #17181B; border: 1px solid #2A2B2E; border-radius: 16px; padding: 22px">
-<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Streaming</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #B9BAB3">Held at The MLC until your songs are registered.</p>
-</div>
-<div class="r card" style="flex: 1 1 220px; background: #17181B; border: 1px solid #2A2B2E; border-radius: 16px; padding: 22px">
-<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Digital radio</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #B9BAB3">Pandora and SiriusXM pay only once you sign up.</p>
-</div>
-<div class="r card" style="flex: 1 1 220px; background: #17181B; border: 1px solid #2A2B2E; border-radius: 16px; padding: 22px">
-<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Session players</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #B9BAB3">Owed to players and singers on your records.</p>
 </div>
 </div>
 </section>
 
-<section id="how" style="background: linear-gradient(180deg, #101113 0%, #17181B 18%, #17181B 82%, #101113 100%)">
-<div style="max-width: 1160px; margin: 0 auto; padding: 80px 24px">
-<h2 class="r" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -1px; margin-bottom: 32px">How it works</h2>
-<div style="display: flex; flex-wrap: wrap; gap: 32px">
-<div class="r" style="flex: 1 1 200px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #F2C14E">01</p><h3 style="margin: 4px 0 0; font-size: 20px; font-weight: 600">Send your link</h3></div>
-<div class="r" style="flex: 1 1 200px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #F2C14E">02</p><h3 style="margin: 4px 0 0; font-size: 20px; font-weight: 600">Get your free report</h3></div>
-<div class="r" style="flex: 1 1 200px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #F2C14E">03</p><h3 style="margin: 4px 0 0; font-size: 20px; font-weight: 600">Register the easy way</h3></div>
+<div class="w" style="display:flex;flex-direction:column;gap:clamp(14px,2vw,20px);padding-top:clamp(72px,10vw,120px)">
+
+<ol class="tiles t3" style="list-style:none;margin:0;padding:0" aria-label="How it works">
+<li class="card step r"><span class="n gold-text">1</span><b>Paste your link</b></li>
+<li class="card step r"><span class="n gold-text">2</span><b>See what's missing</b></li>
+<li class="card step r"><span class="n gold-text">3</span><b>Get paid</b></li>
+</ol>
+
+<div class="tiles t2">
+<section class="card tile r">
+<h2 class="sec-title">We check every place money hides.</h2>
+<div class="chips">
+<span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9c873" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>Songwriting</span>
+<span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9c873" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"></path></svg>Streaming</span>
+<span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9c873" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M8 8a5.5 5.5 0 0 0 0 8M16 8a5.5 5.5 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"></path></svg>Radio</span>
+<span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9c873" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Session work</span>
 </div>
-<a href="/how-it-works.html" style="display: inline-block; margin-top: 32px; color: #EDEDE8; font-weight: 600; font-size: 16px; border: 1px solid #3A3B3F; border-radius: 999px; padding: 12px 20px; text-decoration: none">See every step</a>
+</section>
+<section class="card tile r" style="display:flex;flex-direction:column;justify-content:center">
+<div class="big gold-text">100%</div>
+<p style="margin:14px 0 0;font:600 clamp(20px,2.4vw,24px) var(--display);letter-spacing:-.02em">of your royalties stay yours.</p>
+</section>
+</div>
+
+<section id="pricing" class="card tile r" style="position:relative;overflow:hidden;text-align:center;padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)">
+<div class="glow" style="top:-420px;width:900px;height:620px"></div>
+<h2 style="margin:0;font-size:clamp(36px,6vw,68px);line-height:1.02">$20 once.<br><span class="gold-text">Not 20% forever.</span></h2>
+<p style="margin:20px auto 0;font-size:17px;line-height:1.55;color:var(--muted);max-width:44ch">The check and your full report are free. The Registration Kit makes signing up easy. Publishers charge $75&ndash;100 and keep 15&ndash;20%.</p>
+<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:32px">
+<a href="/check.html" class="btn" data-track="hero_check" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:17px;text-decoration:none">Check my songs</a>
+<a href="/register.html" class="btn2" data-track="register_click" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:17px;font-weight:600;text-decoration:none">See the kit</a>
 </div>
 </section>
 
-<section id="pricing" style="max-width: 1160px; margin: 0 auto; padding: 80px 24px">
-<h2 class="r" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -1px">$20 once. Not 20% forever.</h2>
-<p class="r" style="margin: 12px 0 32px; font-size: 17px; color: #B9BAB3">Publishing companies charge $75 to $100 up front, up to 5x more, then keep 15 to 20% of your royalties. Crowned never takes a cut.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; max-width: 760px">
-<div class="r" style="flex: 1 1 240px; border: 1px solid #2A2B2E; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
-<h3 style="margin: 0; font-size: 19px; font-weight: 600">Free Check</h3>
-<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700">$0</p>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #B9BAB3">An instant check of every song, plus your full report: every place your money can hide.</p>
+<section id="check" class="card tile final r">
+<div>
+<h2 class="sec-title">Get your full report, free.</h2>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--muted)">Ready in about a minute. <a href="/how-it-works.html#faq">Questions?</a></p>
 </div>
-<div class="r" style="flex: 1 1 240px; border: 2px solid #F2C14E; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; background: #17181B">
-<h3 style="margin: 0; font-size: 19px; font-weight: 600">Registration Kit</h3>
-<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700">$20<span style="font-size: 17px; font-weight: 500; color: #B9BAB3"> once</span></p>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #B9BAB3">Registering looks daunting. We make it easy: every sign-up step by step, your songs filled in, split sheets, and monthly re-checks. <a href="/register.html">See the kit</a></p>
-</div>
-</div>
-<p class="r" style="margin: 24px 0 0; font-size: 15px; color: #9A9B94">Rather do it all yourself? It's free to join every organization, and <a href="/how-it-works.html#guides">our free guides</a> show you how.</p>
-</section>
-
-<section id="why" style="max-width: 1160px; margin: 0 auto; padding: 0 24px 80px">
-<div class="r" style="max-width: 760px; background: #17181B; border: 1px solid #2A2B2E; border-radius: 20px; padding: 28px">
-<p style="margin: 0; font-size: 18px; line-height: 1.6">"I kept meeting artists with money sitting unclaimed. So I built the tool I wished they had."</p>
-<p style="margin: 14px 0 0; font-size: 15px; color: #9A9B94">Jordan, musician and founder. <a href="mailto:jordanpetan05@gmail.com">Email me</a></p>
-</div>
-</section>
-
-<section id="faq" style="background: linear-gradient(180deg, #101113 0%, #17181B 18%, #17181B 82%, #101113 100%)">
-<div style="max-width: 1160px; margin: 0 auto; padding: 80px 24px">
-<h2 class="r" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -1px; margin-bottom: 32px">Questions</h2>
-<div style="display: flex; flex-direction: column; gap: 24px; max-width: 760px">
-<div class="r"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Doesn't my distributor already collect this?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9BAB3">No. They pay for your recordings, not your songwriting.</p></div>
-<div class="r"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">How much will I get?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9BAB3">It depends on how often your songs are streamed and how long they've been out.</p></div>
-<div class="r"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">When will I get paid?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9BAB3">Usually within a few months, straight to your bank. <a href='/how-it-works.html#paid'>See the timeline.</a></p></div>
-</div>
-<p style="margin: 32px 0 0; font-size: 16px"><a href="/how-it-works.html#faq">More questions</a></p>
-</div>
-</section>
-
-<section id="check" style="max-width: 1160px; margin: 0 auto; padding: 96px 24px 120px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
-<div class="r" style="flex: 1 1 400px">
-<h2 class="r" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.05">Find out what you're owed.</h2>
-<p style="margin: 16px 0 0; font-size: 18px; line-height: 1.6; color: #B9BAB3">Free. Your full report is ready in about a minute.</p>
-<p style="margin: 12px 0 0; font-size: 16px; color: #9A9B94">Want it now? <a href="/check.html">Run the instant check.</a></p>
-</div>
-<form class="r" name="free-check" method="POST" action="/api/submit" style="flex: 1 1 420px; background: #17181B; border: 1px solid #2A2B2E; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<form name="free-check" method="POST" action="/api/submit">
 <input type="hidden" name="form-name" value="free-check">
 <input type="hidden" name="source" value="">
 <p style="display:none"><label>Leave this empty: <input name="bot-field"></label></p>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<label for="f-name" style="font-size: 14px; font-weight: 500">Artist or band name</label>
-<input id="f-name" name="artist" type="text" required style="font: inherit; font-size: 16px; color: #EDEDE8; background: #101113; border: 1px solid #3A3B3F; border-radius: 10px; padding: 14px 16px">
-</div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<label for="f-email" style="font-size: 14px; font-weight: 500">Email</label>
-<input id="f-email" name="email" type="email" required style="font: inherit; font-size: 16px; color: #EDEDE8; background: #101113; border: 1px solid #3A3B3F; border-radius: 10px; padding: 14px 16px">
-</div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<label for="f-link" style="font-size: 14px; font-weight: 500">Link to your music</label>
-<span id="f-link-hint" style="font-size: 13px; color: #9A9B94">Your Spotify or Apple Music artist page</span>
-<input id="f-link" name="music_link" type="url" required aria-describedby="f-link-hint" placeholder="Paste your artist page link" style="font: inherit; font-size: 16px; color: #EDEDE8; background: #101113; border: 1px solid #3A3B3F; border-radius: 10px; padding: 14px 16px">
-</div>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9A9B94">Only used for updates about your songs. Never sold. <a href="/privacy.html">Privacy</a></p>
-<button type="submit" data-track="report_request" style="font: inherit; font-size: 18px; font-weight: 600; color: #101113; background: #F2C14E; border: 0; border-radius: 999px; padding: 18px 24px; cursor: pointer">Get my free report</button>
+<label for="f-name" style="position:absolute;left:-9999px">Artist or band name</label>
+<input id="f-name" name="artist" type="text" required autocomplete="organization" placeholder="Artist or band name">
+<label for="f-email" style="position:absolute;left:-9999px">Email</label>
+<input id="f-email" name="email" type="email" required autocomplete="email" placeholder="Email">
+<label for="f-link" style="position:absolute;left:-9999px">Your Spotify or Apple Music artist link</label>
+<input id="f-link" name="music_link" type="url" required inputmode="url" placeholder="Spotify or Apple Music artist link">
+<button type="submit" data-track="report_request">Get my free report</button>
+<p style="margin:2px 0 0;font-size:13px;color:var(--dim)">Never sold. <a href="/privacy.html">Privacy</a></p>
 </form>
 </section>
 
-<footer style="border-top: 1px solid #2A2B2E">
-<div style="max-width: 1160px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 14px; color: #9A9B94">
-<span>Crowned. Made by musicians, for musicians. Not affiliated with ASCAP, BMI, The MLC, or SoundExchange. <a href="/guides/mlc-registration.html" style="color: #9A9B94">MLC guide</a> · <a href="/guides/soundexchange.html" style="color: #9A9B94">SoundExchange guide</a> · <a href="/guides/publisher-share.html" style="color: #9A9B94">Publisher share</a> · <a href="/privacy.html" style="color:#9A9B94">Privacy</a> · <a href="/terms.html" style="color:#9A9B94">Terms</a></span>
-<a href="mailto:jordanpetan05@gmail.com" style="color: #9A9B94">jordanpetan05@gmail.com</a>
+</div>
+</main>
+
+<footer style="margin-top:clamp(40px,6vw,72px);border-top:1px solid var(--line)">
+<div class="w">
+<span>Crowned. Made by musicians, for musicians. Not affiliated with ASCAP, BMI, The MLC or SoundExchange.</span>
+<nav aria-label="Footer"><a href="/how-it-works.html">How it works</a><a href="/guides/mlc-registration.html">MLC guide</a><a href="/guides/soundexchange.html">SoundExchange guide</a><a href="/guides/publisher-share.html">Publisher share</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:jordanpetan05@gmail.com">Contact</a></nav>
 </div>
 </footer>
 
-</div>
-<div class="sticky-cta" id="stickyCta"><a href="#top-check" data-track="hero_check">Check my songs free</a></div>
-<script>
-(function () {
-  if (!document.documentElement.classList.contains('rv')) return;
-  // Smooth section-to-section reveals: each item eases in as it enters, siblings slightly staggered.
-  var items = [].slice.call(document.querySelectorAll('.r'));
-  items.forEach(function (el) {
-    var sibs = [].slice.call(el.parentNode.children).filter(function (c) { return c.classList.contains('r'); });
-    el.style.transitionDelay = Math.min(sibs.indexOf(el), 4) * 90 + 'ms';
-  });
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-  items.forEach(function (el) { io.observe(el); });
-  // Anything already on screen at load (the hero) animates in right away.
-  requestAnimationFrame(function () { items.forEach(function (el) { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }); });
-})();
-</script>
+<div class="sticky-cta" id="stickyCta"><a href="#heroForm" class="btn" data-track="hero_check">Check my songs free</a></div>
 <script src="/crowned.js"></script>
 <script>
 (function () {

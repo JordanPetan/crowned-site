@@ -50,7 +50,7 @@
       keys: ['call', 'book', 'appointment', 'talk', 'contact', 'help', 'support', 'email us', 'question', 'human'] },
     { title: 'How it works', url: '/how-it-works.html', desc: 'Send a link, see what’s missing, and register it yourself for free.',
       keys: ['how it works', 'how does it work', 'process', 'steps', 'what you do', 'explain'] },
-    { title: 'Where your money is hiding', url: '/#where', desc: 'Publishing, streaming, digital radio, and session-player money each need their own sign-up.',
+    { title: 'Where your money is hiding', url: '/how-it-works.html#where', desc: 'Publishing, streaming, digital radio, and session-player money each need their own sign-up.',
       keys: ['publishing', 'publisher', 'mechanical', 'mechanicals', 'streaming', 'digital radio', 'pandora', 'siriusxm', 'radio', 'session', 'session player', 'afm', 'sag-aftra', 'band', 'performance royalties', 'types of royalties'] },
     { title: 'The 2027 deadline', url: '/how-it-works.html#deadline', desc: 'Unclaimed streaming money is set to start going to the major publishers in 2027.',
       keys: ['2027', 'deadline', 'time limit', 'majors', 'labels', 'market share', 'expire', 'lose money'] },

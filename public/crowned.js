@@ -41,3 +41,36 @@
     if (el) track(el.getAttribute('data-track'));
   });
 })();
+
+// Scroll reveal for every page: blocks rise and sharpen as they come into view (styles in site.css).
+(function () {
+  'use strict';
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  if (!('IntersectionObserver' in window)) return;
+  function run() {
+    var root = document.documentElement, items = [].slice.call(document.querySelectorAll('.r'));
+    if (items.length < 4) {
+      var sel = 'main > section, main > div, body > section, .wrap > section, .card, .hist, .box, h1, h2, footer';
+      [].slice.call(document.querySelectorAll(sel)).forEach(function (el) {
+        if (el.closest('[hidden], .site-head, form, .cs-ov, [data-no-reveal]')) return;
+        if (el.classList.contains('r') || (el.parentElement && el.parentElement.closest('.r')) || el.querySelector('.r')) return;
+        el.classList.add('r'); items.push(el);
+      });
+    }
+    if (!items.length) return;
+    root.classList.add('rv');
+    items.forEach(function (el) {
+      if (el.style.transitionDelay) return;
+      var sibs = [].filter.call(el.parentNode.children, function (c) { return c.classList.contains('r'); });
+      el.style.transitionDelay = Math.min(sibs.indexOf(el), 4) * 80 + 'ms';
+    });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+    requestAnimationFrame(function () { items.forEach(function (el) { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }); });
+    // Safety: never leave anything invisible (e.g. printing, odd browsers).
+    setTimeout(function () { items.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top < innerHeight) el.classList.add('in'); }); }, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();

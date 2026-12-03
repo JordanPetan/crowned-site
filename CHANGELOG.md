@@ -5,6 +5,13 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
+## 2026-12-02
+- Design: new site-wide "Dark" design (picked from the Claude Design mockups). Black background, metallic gold accents, lit glass tiles, frosted sticky header, Inter Tight + Inter. New shared stylesheet public/site.css applied to every page; new crown logo.
+- Homepage rebuilt with far less text: "Find your missing royalties.", one link box, an example report (songs tagged Unclaimed / Paid), 3 steps, "We check every place money hides", "100% of your royalties stay yours", "$20 once. Not 20% forever.", and the free report form. The 2027 deadline is now a small link above the headline.
+- Motion: blocks on every page rise and sharpen into view while scrolling (off with Reduce Motion).
+- Phones/iPads: headers stay on one line, link box stacks, no sideways scrolling; checked every page at 390, 820 and 1440 px.
+- Fixes: garbled "Â·" on the check page's kit button; guide steps showed bold words on their own lines; site search's "Where your money is hiding" now opens How it works.
+
 ## 2026-11-29
 - Pricing: $20 Registration Kit (one time, Stripe). The guided checklist (register.html) is now the kit: songs filled in, every step in order, split sheets, co-writer message, plus monthly automatic re-checks emailed to the buyer. Free stays free: instant check, full report and guides. Positioning everywhere: registering yourself is free and doable; the kit makes it easy; publishing companies charge up to 5x more upfront and keep 15-20%.
 - Backend: /api/kit/config, /api/kit/claim (confirms the Stripe Checkout Session is paid, creates the kit, emails the kit link), /api/kit/me; kit.html return page; daily cron runs monthly re-checks (a few kits per run). Needs STRIPE_SECRET_KEY (secret) and STRIPE_PAYMENT_LINK (text). Admin shows kits sold and kit funnel counts.

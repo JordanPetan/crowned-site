@@ -15,13 +15,13 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Doesn't my distributor already collect this?", "acceptedAnswer": {"@type": "Answer", "text": "No. DistroKid, TuneCore and CD Baby collect the money from your recordings. Your songwriting money and SoundExchange are separate, and each needs its own sign-up."}}, {"@type": "Question", "name": "Can't I do this myself?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and signing up is free. Our free guides show you how, step by step. If it feels daunting, the $20 Registration Kit fills in your songs and walks you through every step."}}, {"@type": "Question", "name": "How much will I get?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on your streams and how long your songs have been out. Your free report shows which songs are missing money, so you know where to start."}}, {"@type": "Question", "name": "Why is the kit $20?", "acceptedAnswer": {"@type": "Answer", "text": "The check, the report and the guides are free. The kit is $20 once because it does the heavy lifting: your songs filled in, every step in order, and monthly re-checks. Publishing administrators typically charge $75 to $100 up front and keep 15 to 20% of your royalties. We never take a cut."}}, {"@type": "Question", "name": "Do you take ownership of my songs or my money?", "acceptedAnswer": {"@type": "Answer", "text": "Never. Every account is in your name, the money goes straight to your bank, and we never ask for your passwords."}}, {"@type": "Question", "name": "I'm already signed up but not getting paid. Why?", "acceptedAnswer": {"@type": "Answer", "text": "Very common, and the money is usually already there, just stuck. Missing payment setup, unmatched recordings, or a missing publisher share are the usual reasons. Find what's holding yours up."}}, {"@type": "Question", "name": "I have co-writers. How do splits work?", "acceptedAnswer": {"@type": "Answer", "text": "Each writer registers their own share. Our free split sheet makes it easy to agree on percentages and keep a record."}}, {"@type": "Question", "name": "What do I do after I register?", "acceptedAnswer": {"@type": "Answer", "text": "Finish your payment setup, tell your co-writers, and check again in 3 months. Here's the simple guide."}}]}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
 a{color:#F2C14E}a:hover{color:#FFD97A}
 .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
-.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.display{font-family:'Inter Tight',sans-serif;font-weight:700}
 .muted{color:#B9BAB3}.dim{color:#9A9B94}
 .eyebrow{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E;margin:0 0 12px}
 h2.display{font-size:32px;letter-spacing:-.8px;margin:64px 0 8px;scroll-margin-top:24px}
@@ -36,7 +36,7 @@ html{scroll-behavior:smooth}
 .rv .r{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}.rv .r.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv .r{opacity:1;transform:none;transition:none}}
 .steps>li{counter-increment:s;display:flex;gap:18px;background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:20px;margin-top:14px}
-.steps>li::before{content:counter(s,decimal-leading-zero);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:28px;color:#F2C14E;line-height:1;flex:0 0 44px}
+.steps>li::before{content:counter(s,decimal-leading-zero);font-family:'Inter Tight',sans-serif;font-weight:700;font-size:28px;color:#F2C14E;line-height:1;flex:0 0 44px}
 .steps b{display:block;font-size:18px;margin-bottom:4px}
 .steps p{margin:0;color:#B9BAB3;font-size:15px;line-height:1.6}
 .steps ul{margin:8px 0 0;padding-left:18px;color:#B9BAB3;font-size:15px;line-height:1.6}
@@ -62,10 +62,11 @@ a.btn2,a.btn2:hover{color:#EDEDE8}
 [hidden]{display:none!important}
 </style>
 <script>if('IntersectionObserver' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('rv');</script>
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<header class="wrap" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<header class="wrap site-head" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="logo" aria-label="Crowned home"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 14 L1 3 L6.5 8 L11 1 L15.5 8 L21 3 L20 14 Z" fill="#e9c873"></path></svg>Crowned</a>
 <nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="/#pricing" style="color:#B9BAB3;text-decoration:none;font-size:15px">Pricing</a><a href="/check.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Instant check</a></nav>
 </header>
 

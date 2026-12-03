@@ -6,16 +6,16 @@
 <title>Your free royalty report | Crowned</title>
 <meta name="description" content="Your free Crowned report: which songs are registered at The MLC, and exactly where to check for the rest of your royalties.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#101113">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101113;color:#EDEDE8;font-family:Inter,system-ui,sans-serif}
 a{color:#F2C14E}a:hover{color:#FFD97A}
 .wrap{max-width:860px;margin:0 auto;padding:0 24px}
-.display{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.display{font-family:'Inter Tight',sans-serif;font-weight:700}
 .muted{color:#B9BAB3}.dim{color:#9A9B94}
 .card{background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:24px;margin-top:20px}
 .eyebrow{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#F2C14E;margin:0 0 8px}
@@ -27,7 +27,7 @@ input{font:inherit;font-size:16px;color:#EDEDE8;background:#101113;border:1px so
 input:focus{outline:2px solid #F2C14E;outline-offset:1px}
 .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .stat{flex:1 1 160px;background:#101113;border:1px solid #2A2B2E;border-radius:12px;padding:14px}
-.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:36px;line-height:1}
+.stat b{display:block;font-family:'Inter Tight',sans-serif;font-size:36px;line-height:1}
 .song{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #2A2B2E;font-size:15px}
 .dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:6px}
 .unmatched .dot{background:#FF8A3D}.no_publisher .dot{background:#F2C14E}.ok .dot{background:#5FD38D}
@@ -39,10 +39,11 @@ ol.todo li{margin-top:6px}
 [hidden]{display:none!important}
 @media print{body{background:#fff;color:#000}.card,.stat{background:#fff!important;border-color:#bbb!important}.muted,.dim,p,li{color:#222!important}.noprint{display:none!important}a{color:#000}}
 </style>
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<header class="wrap noprint" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-<a href="/" class="display" style="font-size:24px;letter-spacing:-.5px;color:#EDEDE8;text-decoration:none">crown<span style="color:#F2C14E">ed</span></a>
+<header class="wrap noprint site-head" style="padding-top:24px;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<a href="/" class="logo" aria-label="Crowned home"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 14 L1 3 L6.5 8 L11 1 L15.5 8 L21 3 L20 14 Z" fill="#e9c873"></path></svg>Crowned</a>
 <a href="/check.html" style="color:#B9BAB3;text-decoration:none;font-size:15px">Instant check</a>
 </header>
 
