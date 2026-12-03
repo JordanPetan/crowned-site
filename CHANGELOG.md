@@ -6,6 +6,7 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-12-02
+- Setup: browsers now re-check pages on every visit (Cache-Control: max-age=0, must-revalidate), so site updates show right away instead of an old cached copy.
 - Copy: homepage rewritten in plainer musician language with full sentences instead of clipped fragments. New headline "Get the royalties your songs already earned."; explains that distributors only pay for the recording; four-places tile names Publisher share, Streaming mechanicals, Digital radio, Session players; pricing now "The check is free. Registering is $20, one time." (dropped "Not 20% forever").
 - Design: new site-wide "Dark" design (picked from the Claude Design mockups). Black background, metallic gold accents, lit glass tiles, frosted sticky header, Inter Tight + Inter. New shared stylesheet public/site.css applied to every page; new crown logo.
 - Homepage rebuilt with far less text: "Find your missing royalties.", one link box, an example report (songs tagged Unclaimed / Paid), 3 steps, "We check every place money hides", "100% of your royalties stay yours", "$20 once. Not 20% forever.", and the free report form. The 2027 deadline is now a small link above the headline.
