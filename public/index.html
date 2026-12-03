@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crowned: Free check for unclaimed music royalties</title>
-<meta name="description" content="Free check: see if your songs have unclaimed royalties at The MLC. Free check and full report. Then register easily with the $20 Registration Kit, a fraction of what publishing companies charge. No cut of your royalties, ever.">
+<meta name="description" content="Free check: see if your songs have unclaimed royalties. Paste your Spotify link and find the money your distributor doesn't pay you. No cut of your royalties, ever.">
 <link rel="canonical" href="https://crownedmusic.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crowned">
@@ -27,9 +27,9 @@
 .navlink{color:var(--muted)!important;text-decoration:none;font-size:15px;padding:10px 12px}.navlink:hover{color:var(--text)!important}
 .nav .cta{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;font-size:15px;text-decoration:none}
 .pill-link{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text)!important;text-decoration:none}
-.pill-link b{color:var(--gold);font-weight:600}
+.pill-link b{color:var(--gold);font-weight:600;white-space:nowrap}
 .hero{position:relative;overflow-x:clip;text-align:center;padding:clamp(56px,10vw,120px) 0 0}
-.hero h1{margin:24px auto 0;font-size:clamp(44px,8vw,100px);line-height:.98;max-width:12ch}
+.hero h1{margin:24px auto 0;font-size:clamp(52px,9vw,112px);line-height:.96}
 .hero .sub{margin:24px auto 0;font-size:clamp(18px,2.1vw,21px);line-height:1.45;color:var(--muted);max-width:44ch;text-wrap:balance}
 .hero-form{display:flex;gap:8px;max-width:540px;margin:36px auto 0;padding:6px;border-radius:999px}
 .hero-form input{flex:1 1 auto;min-width:0;min-height:50px;padding:0 20px;font:17px var(--body);color:var(--text);background:transparent;border:0;outline:none}
@@ -71,7 +71,7 @@ footer a{color:var(--muted)!important;text-decoration:none}footer a:hover{color:
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 @media (max-width:900px){.t2,.final{grid-template-columns:1fr}.step{padding:26px 22px;gap:14px}.step b{font-size:18px}}
 @media (max-width:720px){.t3{grid-template-columns:1fr}.songs{grid-template-columns:repeat(2,minmax(0,1fr))}.art{aspect-ratio:16/10}}
-@media (max-width:640px){.navlink{display:none}.hero-form{flex-direction:column;border-radius:26px!important;padding:8px}.hero-form button{width:100%}.sticky-cta.on{display:block}footer .w{padding-bottom:96px}.report{transform:rotateX(10deg)}.step{padding:22px 24px}}
+@media (max-width:640px){.pill-link{font-size:13px;text-align:left}.navlink{display:none}.hero-form{flex-direction:column;border-radius:26px!important;padding:8px}.hero-form button{width:100%}.sticky-cta.on{display:block}footer .w{padding-bottom:96px}.report{transform:rotateX(10deg)}.step{padding:22px 24px}}
 @media (max-width:380px){.nav .cta{display:none}}
 </style>
 </head>
@@ -81,7 +81,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 <a href="/" class="logo" aria-label="Crowned home"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 14 L1 3 L6.5 8 L11 1 L15.5 8 L21 3 L20 14 Z" fill="#e9c873"></path></svg>Crowned</a>
 <nav class="nav">
 <a href="/how-it-works.html" class="navlink">How it works</a>
-<a href="#pricing" class="navlink">Pricing</a>
 <a href="/check.html" class="cta btn" data-track="hero_check">Check free</a>
 </nav>
 </header>
@@ -90,8 +89,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 <section class="hero w">
 <div class="glow" style="top:420px"></div>
 <a class="pill-link glass r" href="/how-it-works.html#deadline"><b>Heads up</b> Unclaimed money goes to the majors in 2027 <span aria-hidden="true">&rsaquo;</span></a>
-<h1 class="r">Get the royalties your songs <span class="gold-text">already earned.</span></h1>
-<p class="sub r">Your distributor only pays for the recording. We find the rest.</p>
+<h1 class="r">Your music.<br>Your money.<br><span class="gold-text">Go get it.</span></h1>
+<p class="sub r">We find the royalties your distributor doesn't pay you.</p>
 <form class="hero-form glass r" action="/check.html" method="get" id="heroForm">
 <label for="hero-link" style="position:absolute;left:-9999px">Your Spotify or Apple Music artist link</label>
 <input class="bare" id="hero-link" name="link" type="url" inputmode="url" required placeholder="Paste your Spotify artist link">
@@ -138,11 +137,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 
 <section id="pricing" class="card tile r" style="position:relative;overflow:hidden;text-align:center;padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)">
 <div class="glow" style="top:-420px;width:900px;height:620px"></div>
-<h2 style="margin:0;font-size:clamp(36px,6vw,64px);line-height:1.04">Free to check. <span class="gold-text">$20 to register.</span></h2>
+<h2 style="margin:0;font-size:clamp(36px,6vw,64px);line-height:1.04">Free to check. <span class="gold-text">No cut, ever.</span></h2>
 <p style="margin:20px auto 0;font-size:17px;line-height:1.55;color:var(--muted);max-width:44ch">Publishing companies keep 15&ndash;20%. We take nothing.</p>
 <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:32px">
 <a href="/check.html" class="btn" data-track="hero_check" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:17px;text-decoration:none">Check my songs</a>
-<a href="/register.html" class="btn2" data-track="register_click" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:17px;font-weight:600;text-decoration:none">See the kit</a>
+<a href="/how-it-works.html" class="btn2" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:17px;font-weight:600;text-decoration:none">How it works</a>
 </div>
 </section>
 
