@@ -172,8 +172,17 @@ Tip: confirm splits with your co-writers in writing, with a quick split sheet.</
     var b = document.getElementById('buyBtn');
     fetch('/api/kit/config').then(function (r) { return r.json(); }).then(function (c) {
       if (c && c.paymentLink) b.href = c.paymentLink;
-      else { b.removeAttribute('href'); b.textContent = 'Coming soon'; b.style.opacity = '.6'; b.style.pointerEvents = 'none'; }
-    }, function () { b.removeAttribute('href'); b.textContent = 'Try again in a minute'; });
+      else noCheckout();
+    }, noCheckout);
+  }
+  // If checkout isn't available, never leave a dead button: send people to the free guides instead.
+  function noCheckout() {
+    var b = document.getElementById('buyBtn');
+    b.href = '/how-it-works.html#guides'; b.textContent = 'Use the free guides';
+    var n = b.parentNode.querySelector('.kit-note') || document.createElement('p');
+    n.className = 'dim kit-note'; n.style.cssText = 'font-size:14px;margin:12px 0 0';
+    n.textContent = 'Checkout is offline for a moment. The free guides cover every step in the meantime.';
+    if (!n.parentNode) b.insertAdjacentElement('afterend', n);
   }
   if (KIT) fetch('/api/kit/me?k=' + encodeURIComponent(KIT)).then(function (r) { if (r.ok) unlockKit(); else showPaywall(); }, showPaywall);
   else setTimeout(showPaywall, 0);

@@ -76,7 +76,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
 
 <section class="card" style="margin-top:48px">
 <h2 class="display" style="margin:0 0 8px;font-size:22px">What this does and doesn't check</h2>
-<p class="muted" style="margin:0;line-height:1.6;font-size:15px">This instant check only covers the MLC, which handles songwriter streaming royalties in the US. It can't see ASCAP, BMI, SoundExchange, or session-player money. Public records can lag behind, so treat the results as leads, not proof. A full manual check covers everything.</p>
+<p class="muted" style="margin:0;line-height:1.6;font-size:15px">This instant check only covers the MLC, which handles songwriter streaming royalties in the US. It can't see ASCAP, BMI, SoundExchange, or session-player money. Public records can lag behind, so treat the results as leads, not proof. Your free full report covers the rest.</p>
 </section>
 </main>
 
@@ -236,7 +236,7 @@ a.btn,a.btn:hover{color:#101113}a.btn2,a.btn2:hover{color:#EDEDE8}
         (row.mlcUrl ? ' · <a href="' + esc(row.mlcUrl) + '" target="_blank" rel="noopener" style="color:#9A9B94">MLC record</a>' : '') + '</div>' +
         '</div></div>';
     }).join('');
-    html += '<div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="shareBtn" style="background:transparent;color:#EDEDE8;border:1px solid #3A3B3F;font-size:16px">Share these results</button></div>';
+    html += '<div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn2" id="shareBtn" style="font:inherit;font-size:16px;font-weight:600;padding:14px 24px;cursor:pointer">Share these results</button></div>';
     var prevCheck = recordCheck(r);
     var d = diffText(prevCheck, r);
     if (d) html = html.replace('<div class="stats">', d + '<div class="stats">');

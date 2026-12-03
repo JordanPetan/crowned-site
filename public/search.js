@@ -64,7 +64,7 @@
       keys: ['how long', 'when', 'timeline', 'wait', 'paid', 'payment', 'quarterly'] },
     { title: 'Privacy', url: '/privacy.html', desc: 'What we collect, what we never ask for, and how to delete your info.',
       keys: ['privacy', 'data', 'personal info', 'delete', 'delete my info', 'safe', 'secure', 'ssn', 'social security', 'bank', 'password', 'sell my data'] },
-    { title: 'Terms', url: '/terms.html', desc: 'Your rights stay yours. No guarantee of money. Refunds if we haven’t started.',
+    { title: 'Terms', url: '/terms.html', desc: 'Your rights stay yours. No guarantee of money. Full refund within 14 days.',
       keys: ['terms', 'refund', 'guarantee', 'legal', 'contract', 'rights', 'ownership', 'agreement'] },
     { title: 'Guide: register your songs with The MLC', url: '/guides/mlc-registration.html', desc: 'Free, step by step: join The MLC and register your songs for streaming royalties.',
       keys: ['mlc', 'mechanical', 'register', 'ipi', 'self-administered', 'portal', 'streaming royalties', 'how to'] },

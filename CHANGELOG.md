@@ -6,6 +6,11 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-12-02
+- Functionality audit: walked every flow end to end with a test browser (homepage link box -> instant check -> results -> report email -> full report; homepage report form -> report; report -> kit paywall -> Stripe return -> kit unlock with songs filled in -> checklist; not-found artist; Not getting paid; split sheet; After you register). All pass, no script errors.
+- Kit: if checkout isn't available, the buy button now sends people to the free guides with a short note, instead of a dead "Coming soon" button.
+- Accuracy: check page no longer mentions a "full manual check" (we don't do manual work; it now points to the free full report); site search now says refunds are within 14 days, matching the terms.
+- Emails (report, kit, monthly re-check) restyled to the new black + gold look and Crowned wordmark.
+- Homepage: "Free to check, with results in about a minute."; hero line says "checks your catalog" instead of "scans your entire catalog". Share button on results is now a secondary button.
 - Copy: homepage re-voiced in polished tech-company language ("Crowned scans your entire catalog for the songwriter royalties your distributor never collects."; "Your royalties flow through four separate organizations."; "Built by a working musician."; "Get your complete royalty report."). Voice rule in CLAUDE.md updated.
 - Copy: homepage rewritten in a casual musician voice ("Your streams earned more than your distro pays out. Let's find the rest."; steps mention your whole catalog; tile names ASCAP / BMI, The MLC, SoundExchange, AFM & SAG-AFTRA Fund; founder tile "Made by a musician, for musicians." with a line from Jordan). Removed "No cut, ever" everywhere (terms now say "No percentage") and the checkmark trust list. Voice rule added to CLAUDE.md.
 - Homepage: headline back to "Your music. Your money. Go get it." (sub: "We find the royalties your distributor doesn't pay you."). The $20 price is off the landing page (now shown only after more clicks: kit page, check results, How it works); pricing tile is "Free to check. No cut, ever." and the nav Pricing link is gone.

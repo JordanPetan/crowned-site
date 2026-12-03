@@ -28,13 +28,13 @@ export function changes(prev, now) {
 function updateEmail(kit, artist, lines, token) {
   const kitLink = SITE + '/register.html?k=' + token, report = SITE + '/report.html?link=' + encodeURIComponent(kit.link);
   const text = `Your monthly Crowned check for ${artist}:\n\n- ${lines.join('\n- ')}\n\nSee every song: ${report}\nYour kit: ${kitLink}\n\nCrowned · ${SITE}\nYou're getting this because you bought the Crowned Registration Kit.`;
-  const html = `<!doctype html><html><body style="margin:0;background:#101113;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#EDEDE8"><div style="max-width:560px;margin:0 auto;background:#17181B;border:1px solid #2A2B2E;border-radius:16px;padding:28px">
-<p style="margin:0 0 20px;font-size:22px;font-weight:700">crown<span style="color:#F2C14E">ed</span></p>
+  const html = `<!doctype html><html><body style="margin:0;background:#000000;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#f5f5f7"><div style="max-width:560px;margin:0 auto;background:#141416;border:1px solid #2c2c2e;border-radius:16px;padding:28px">
+<p style="margin:0 0 20px;font-size:22px;font-weight:700">Crowned</p>
 <p style="margin:0 0 12px;font-size:16px;line-height:1.6">Your monthly check for <b>${artist.replace(/[<>&"]/g, '')}</b>:</p>
-<ul style="margin:0 0 20px;padding-left:20px;font-size:15px;line-height:1.7;color:#B9BAB3">${lines.map(l => `<li>${l}</li>`).join('')}</ul>
-<p style="margin:0 0 12px"><a href="${report}" style="display:inline-block;background:#F2C14E;color:#101113;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">See every song</a></p>
-<p style="margin:0 0 20px;font-size:14px"><a href="${kitLink}" style="color:#F2C14E">Open your kit</a></p>
-<p style="margin:0;font-size:12px;color:#9A9B94">Crowned · crownedmusic.com · You're getting this because you bought the Crowned Registration Kit.</p></div></body></html>`;
+<ul style="margin:0 0 20px;padding-left:20px;font-size:15px;line-height:1.7;color:#a1a1a6">${lines.map(l => `<li>${l}</li>`).join('')}</ul>
+<p style="margin:0 0 12px"><a href="${report}" style="display:inline-block;background:#e9c873;color:#000000;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">See every song</a></p>
+<p style="margin:0 0 20px;font-size:14px"><a href="${kitLink}" style="color:#e9c873">Open your kit</a></p>
+<p style="margin:0;font-size:12px;color:#8e8e93">Crowned · crownedmusic.com · You're getting this because you bought the Crowned Registration Kit.</p></div></body></html>`;
   return { from: 'Crowned <reports@crownedmusic.com>', to: [kit.email], reply_to: 'jordanpetan05@gmail.com', subject: `${artist}: your monthly royalty check`, html, text };
 }
 
