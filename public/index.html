@@ -87,15 +87,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 <main>
 <section class="hero w">
 <div class="glow" style="top:420px"></div>
-<a class="pill-link glass r" href="/how-it-works.html#deadline"><b>Heads up</b> The MLC starts handing unclaimed money to the majors in 2027 <span aria-hidden="true">&rsaquo;</span></a>
+<a class="pill-link glass r" href="/how-it-works.html#deadline"><b>2027</b> Unclaimed royalties start going to major publishers <span aria-hidden="true">&rsaquo;</span></a>
 <h1 class="r">Your music.<br>Your money.<br><span class="gold-text">Go get it.</span></h1>
-<p class="sub r">Your streams earned more than your distro pays out. Let's find the rest.</p>
+<p class="sub r">Crowned scans your entire catalog for the songwriter royalties your distributor never collects.</p>
 <form class="hero-form glass r" action="/check.html" method="get" id="heroForm">
 <label for="hero-link" style="position:absolute;left:-9999px">Your Spotify or Apple Music artist link</label>
 <input class="bare" id="hero-link" name="link" type="url" inputmode="url" required placeholder="Paste your Spotify artist link">
 <button type="submit" data-track="hero_check">Check free</button>
 </form>
-<p class="trust r">Free, and it takes about a minute.</p>
+<p class="trust r">Free, with results in about a minute.</p>
 
 <div class="stage r" role="img" aria-label="Example report: four songs, three with royalties nobody has collected and one getting paid">
 <div class="report" aria-hidden="true">
@@ -114,13 +114,13 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 
 <ol class="tiles t3" style="list-style:none;margin:0;padding:0" aria-label="How it works">
 <li class="card step r"><span class="n gold-text">1</span><b>Paste your Spotify link</b></li>
-<li class="card step r"><span class="n gold-text">2</span><b>We dig through your whole catalog</b></li>
-<li class="card step r"><span class="n gold-text">3</span><b>You register and start getting paid</b></li>
+<li class="card step r"><span class="n gold-text">2</span><b>Crowned scans every release</b></li>
+<li class="card step r"><span class="n gold-text">3</span><b>Register and start collecting</b></li>
 </ol>
 
 <div class="tiles t2">
 <section class="card tile r">
-<h2 class="sec-title">Your royalties don't all come from one place.</h2>
+<h2 class="sec-title">Your royalties flow through four separate organizations.</h2>
 <div class="chips">
 <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9c873" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>ASCAP / BMI</span>
 <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9c873" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"></path></svg>The MLC</span>
@@ -130,14 +130,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 </section>
 <section class="card tile r" style="display:flex;flex-direction:column;justify-content:center">
 <div class="big gold-text">100%</div>
-<p style="margin:14px 0 0;font:600 clamp(20px,2.4vw,24px) var(--display);letter-spacing:-.02em">of your royalties go straight to you.</p>
+<p style="margin:14px 0 0;font:600 clamp(20px,2.4vw,24px) var(--display);letter-spacing:-.02em">of your royalties are paid directly to you.</p>
 </section>
 </div>
 
 <section id="pricing" class="card tile r" style="position:relative;overflow:hidden;text-align:center;padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)">
 <div class="glow" style="top:-420px;width:900px;height:620px"></div>
-<h2 style="margin:0;font-size:clamp(36px,6vw,64px);line-height:1.04">Made by a musician, <span class="gold-text">for musicians.</span></h2>
-<p style="margin:20px auto 0;font-size:17px;line-height:1.55;color:var(--muted);max-width:44ch">I kept watching friends miss out on money they&rsquo;d already earned, so I built this. &mdash; Jordan</p>
+<h2 style="margin:0;font-size:clamp(36px,6vw,64px);line-height:1.04">Built by a <span class="gold-text">working musician.</span></h2>
+<p style="margin:20px auto 0;font-size:17px;line-height:1.55;color:var(--muted);max-width:44ch">Crowned started when I saw how much money my friends were leaving unclaimed. &mdash; Jordan Petan, founder</p>
 <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:32px">
 <a href="/check.html" class="btn" data-track="hero_check" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:17px;text-decoration:none">Check my songs</a>
 <a href="/how-it-works.html" class="btn2" style="display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:17px;font-weight:600;text-decoration:none">How it works</a>
@@ -146,8 +146,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 
 <section id="check" class="card tile final r">
 <div>
-<h2 class="sec-title">Want the full rundown?</h2>
-<p style="margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--muted)">We&rsquo;ll send it to your inbox.</p>
+<h2 class="sec-title">Get your complete royalty report.</h2>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--muted)">Delivered to your inbox, free.</p>
 </div>
 <form name="free-check" method="POST" action="/api/submit">
 <input type="hidden" name="form-name" value="free-check">

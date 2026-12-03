@@ -6,6 +6,7 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-12-02
+- Copy: homepage re-voiced in polished tech-company language ("Crowned scans your entire catalog for the songwriter royalties your distributor never collects."; "Your royalties flow through four separate organizations."; "Built by a working musician."; "Get your complete royalty report."). Voice rule in CLAUDE.md updated.
 - Copy: homepage rewritten in a casual musician voice ("Your streams earned more than your distro pays out. Let's find the rest."; steps mention your whole catalog; tile names ASCAP / BMI, The MLC, SoundExchange, AFM & SAG-AFTRA Fund; founder tile "Made by a musician, for musicians." with a line from Jordan). Removed "No cut, ever" everywhere (terms now say "No percentage") and the checkmark trust list. Voice rule added to CLAUDE.md.
 - Homepage: headline back to "Your music. Your money. Go get it." (sub: "We find the royalties your distributor doesn't pay you."). The $20 price is off the landing page (now shown only after more clicks: kit page, check results, How it works); pricing tile is "Free to check. No cut, ever." and the nav Pricing link is gone.
 - Copy: homepage cut back to the essentials (one short line under the headline, 2-4 word steps, no paragraphs). Pricing: "Free to check. $20 to register." / "Publishing companies keep 15-20%. We take nothing." New standing rule in CLAUDE.md: never an overwhelming amount of text.
