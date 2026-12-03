@@ -6,6 +6,7 @@ https://claude.ai/artifact/YC7Y6vPLnGD6w4JmpD4eNa
 Dates from 2026-11-27 on come from this repo's commit history; earlier entries come from planning chats.
 
 ## 2026-12-02
+- Copy: homepage cut back to the essentials (one short line under the headline, 2-4 word steps, no paragraphs). Pricing: "Free to check. $20 to register." / "Publishing companies keep 15-20%. We take nothing." New standing rule in CLAUDE.md: never an overwhelming amount of text.
 - Setup: browsers now re-check pages on every visit (Cache-Control: max-age=0, must-revalidate), so site updates show right away instead of an old cached copy.
 - Copy: homepage rewritten in plainer musician language with full sentences instead of clipped fragments. New headline "Get the royalties your songs already earned."; explains that distributors only pay for the recording; four-places tile names Publisher share, Streaming mechanicals, Digital radio, Session players; pricing now "The check is free. Registering is $20, one time." (dropped "Not 20% forever").
 - Design: new site-wide "Dark" design (picked from the Claude Design mockups). Black background, metallic gold accents, lit glass tiles, frosted sticky header, Inter Tight + Inter. New shared stylesheet public/site.css applied to every page; new crown logo.
